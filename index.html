@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Новогодний портал</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Manrope:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#e9e6ff;--card:#fff;--ink:#17133a;--mute:#5d5890;--pill:#ff5a7a;--mint:#2fd4a0;--vio:#6a4dff;--foil:#cfcaf5;--ok:#0e9f73;--bad:#d6264a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15112e;--card:#221c4a;--ink:#f1eeff;--mute:#a9a2e0;--foil:#3a3278;--ok:#3ee0b0;--bad:#ff7a96;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15112e;--card:#221c4a;--ink:#f1eeff;--mute:#a9a2e0;--foil:#3a3278;--ok:#3ee0b0;--bad:#ff7a96;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1,h2{font-family:Unbounded,Manrope,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,7vw,46px);font-weight:800}
+.sub{color:var(--mute);margin:10px 0 18px;max-width:52ch}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--card);border-radius:18px;padding:12px 14px;margin-bottom:22px}
+.bar b{font-family:Unbounded,sans-serif;font-size:22px;color:var(--vio)}
+.meter{flex:1 1 140px;height:10px;border-radius:9px;background:var(--foil);overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--pill),var(--vio));width:0;transition:width .5s}
+input.name{font:inherit;border:2px solid var(--foil);background:transparent;color:var(--ink);border-radius:12px;padding:8px 12px;width:100%}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;background:linear-gradient(160deg,var(--foil),var(--card));padding:16px;border-radius:26px;margin-bottom:22px}
+@media(min-width:560px){.strip{grid-template-columns:repeat(5,1fr)}}
+.pill{aspect-ratio:1;border:0;border-radius:50%;font:800 20px Unbounded,sans-serif;cursor:pointer;color:#fff;background:radial-gradient(circle at 32% 28%,#ff9db1,var(--pill) 55%,#c4234a);box-shadow:inset 0 -5px 8px #0003,0 5px 0 #0002;transition:transform .15s}
+.pill:hover:not(:disabled){transform:translateY(-3px) rotate(-6deg)}
+.pill:disabled{background:radial-gradient(circle at 32% 28%,#b9b4e8,#8f89cf);cursor:not-allowed;font-size:15px;box-shadow:inset 0 -4px 6px #0002}
+.pill.done{background:radial-gradient(circle at 32% 28%,#8cf0cf,var(--mint) 60%,#12a77b);color:#06382a}
+.pill.open{outline:4px solid var(--vio);outline-offset:3px}
+.pill:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--vio);outline-offset:3px}
+.task{background:var(--card);border-radius:24px;padding:22px 20px;animation:pop .35s}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+@media(prefers-reduced-motion:reduce){.task{animation:none}.meter i{transition:none}}
+.tag{display:inline-block;font-weight:800;font-size:13px;padding:3px 11px;border-radius:99px;background:var(--vio);color:#fff;margin-bottom:10px}
+.task h2{font-size:22px;margin-bottom:8px}
+.learn{background:var(--foil);border-radius:14px;padding:10px 14px;margin:12px 0;font-size:15px}
+.opt{display:block;width:100%;text-align:left;font:600 16px Manrope,sans-serif;color:var(--ink);background:transparent;border:2px solid var(--foil);border-radius:14px;padding:11px 14px;margin:8px 0;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--vio)}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.go{font:800 16px Manrope,sans-serif;background:var(--vio);color:#fff;border:0;border-radius:14px;padding:12px 20px;cursor:pointer}
+.go:disabled{opacity:.5;cursor:default}
+.fb{margin-top:12px;font-weight:600}.fb.g{color:var(--ok)}.fb.b{color:var(--bad)}
+.fin{margin-top:22px;background:var(--card);border-radius:24px;padding:22px 20px}
+.fin h2{font-size:20px;margin-bottom:8px}
+textarea{width:100%;font:inherit;font-size:14px;border:2px solid var(--foil);background:transparent;color:var(--ink);border-radius:12px;padding:10px;resize:none}
+.m{color:var(--mute);margin:6px 0 12px}
+.lb{list-style:none;margin:0;padding:0}.lb li{display:flex;gap:12px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--foil)}
+.lb li span{width:30px;text-align:center;font:800 16px Unbounded,sans-serif}.lb li b{flex:1}.lb li i{font:800 18px Unbounded,sans-serif;color:var(--vio);font-style:normal}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:16px}
+figure{margin:0;background:var(--bg);border-radius:16px;overflow:hidden;position:relative}
+figure img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+figure figcaption{padding:8px 12px 0;font-weight:600}figure small{display:block;color:var(--mute);font-weight:400}
+figure em{position:absolute;top:8px;left:8px;background:var(--pill);color:#fff;font:800 12px Manrope;padding:3px 9px;border-radius:99px;font-style:normal}
+figure div{padding:6px 10px 10px;display:flex;gap:6px}
+.lk{font:700 14px Manrope;border:2px solid var(--foil);background:transparent;color:var(--ink);border-radius:99px;padding:4px 12px;cursor:pointer}
+#tools{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}#tools button{font:600 13px Manrope;border:2px dashed var(--mute);background:transparent;color:var(--mute);border-radius:12px;padding:6px 12px;cursor:pointer}
+.rvi{border-top:1px solid var(--foil);padding:10px 0}label.m{display:block;margin-top:10px}
+.tab{display:none}.tab.on{display:block}
+nav{display:flex;gap:6px;overflow-x:auto;margin:0 0 16px;padding-bottom:4px}nav button{flex:none;font:700 14px Manrope,sans-serif;border:0;border-radius:99px;padding:8px 14px;background:var(--card);color:var(--ink);cursor:pointer}nav button.on{background:var(--vio);color:#fff}
+.ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.ach{background:var(--bg);border-radius:16px;padding:12px;text-align:center;opacity:.45;filter:grayscale(1)}.ach.on{opacity:1;filter:none;outline:2px solid var(--mint)}.ach b{display:block;font-size:30px}.ach .m{font-size:13px;margin:2px 0}.ach small{color:var(--mute)}
+#mg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px}.cd{aspect-ratio:1;font-size:28px;border:0;border-radius:14px;background:var(--vio);color:#fff;cursor:pointer}.cd.up{background:var(--foil);color:var(--ink)}
+.toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--vio);color:#fff;padding:10px 18px;border-radius:99px;font-weight:800;z-index:20}
+</style></head><body><main>
+<h1>Адвент-блистер 💊❄️</h1>
+<p class="sub">13 таблеток-заданий, аркада, ачивки, рейтинг людей и отделов, мемы. Лучший получит титул и приз на корпоративе.</p>
+<div class="bar"><span id="nmw" style="flex:1 1 200px"></span><b id="sc">0</b><span id="mx" style="color:var(--mute)"></span><div class="meter"><i id="mt"></i></div></div>
+<nav id="nv"><button data-t="t-quest" class="on">💊 Квест</button><button data-t="t-game">🎮 Аркада</button><button data-t="lb">🏆 Рейтинг</button><button data-t="ach">🏅 Ачивки</button><button data-t="memes">😂 Мемы</button><button data-t="adm" id="tb-adm" hidden>⚙️ Админ</button></nav>
+<div class="tab on" id="t-quest"><div class="strip" id="strip"></div>
+<div id="view"></div>
+<div class="fin" id="fin"></div></div>
+<section class="fin tab" id="lb"></section>
+<section class="fin tab" id="memes"><h2>😂 Мой год в мемах</h2><p class="m">Загрузи фото или мем о том, как прошёл твой год. Больше всего ❤️ получит титул «Мем-король» на корпоративе.</p><div id="mf"></div><div id="wall"></div></section>
+<section class="fin tab" id="t-game"><h2>🐍 Змейка</h2><p class="m">Собирай 💊 и не врезайся. 10 очков дают ачивку, до 15 баллов уходят в рейтинг.</p><canvas id="cv" width="300" height="300" style="max-width:100%;border-radius:14px;background:#17133a;touch-action:none"></canvas><div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="go" id="sg">Играть</button><b>Счёт: <span id="sk">0</span></b><span id="ss" class="m"></span></div><div style="display:flex;gap:8px;margin-top:8px"><button class="lk" data-d="-1,0">◀</button><button class="lk" data-d="0,-1">▲</button><button class="lk" data-d="0,1">▼</button><button class="lk" data-d="1,0">▶</button></div>
+<h2 style="margin-top:26px">🧠 Мемори</h2><p class="m">Найди 6 пар. Победа даёт +10 баллов и ачивку.</p><div id="mg"></div><p><b id="mm"></b> <button class="lk" id="mn">Заново</button></p></section>
+<section class="fin tab" id="ach"></section>
+<section class="fin tab" id="adm"><h2>⚙️ Админка</h2><p class="m">Загрузите сотрудников: по строке «Фамилия Имя;Отдел;1;email» (1 активен, 0 нет, email по желанию). Новый список заменяет прежний. Неактивные не попадают в рейтинг и в выбор имени.</p><input class="name" id="ro" placeholder="Email организатора (куда слать задания)" style="margin-bottom:8px"><textarea id="rt" rows="6" placeholder="Иванов Иван;Продажи;1;ivanov@company.ru"></textarea><input type="file" id="rf" accept=".csv,.txt" style="display:block;margin:8px 0"><button class="go" id="ru">Загрузить список</button><div class="fb" id="rm"></div><div id="ra" style="margin-top:12px"></div><div id="rv"></div><div id="tools"></div></section>
+</main>
+<script>
+var Q=function(id,d,tag,t,learn,qs){qs=qs.split('\n');return{id:id,d:d,k:'q',tag:tag,t:t,learn:learn,qs:qs,p:qs.length}};
+var A=function(id,d,tag,t,learn,q,f,p){return{id:id,d:d,k:'a',tag:tag,t:t,learn:learn,q:q,f:f,p:p}};
+var T=[
+Q(1,9,'Фарм-знания','Профи: язык фармацевта','АТХ, МНН и биодоступность — азбука отрасли. Сложнее, чем кажется!',`Классификация АТХ (ATC) делит препараты по...|органу или системе и терапевтическому действию|цене и производителю|цвету упаковки|Это анатомо-терапевтическо-химическая классификация
+Буква N в коде АТХ (например, N02) — это...|нервная система|нутриенты|нефрология|A — пищеварение, J — противомикробные, R — дыхание
+Антибактериальные препараты для системного применения в АТХ — группа...|J|C|M|J01 — антибактериальные
+МНН — это...|название действующего вещества, общее для всех производителей|торговая марка|номер серии|У одного МНН бывает много торговых названий
+Биодоступность — это...|доля вещества, достигающая системного кровотока|скорость доставки курьером|срок хранения|От неё зависит эффект дозы
+Форма «ретард» означает...|медленное высвобождение вещества|мгновенное растворение|наружное применение|Такие формы пьют реже
+Период полувыведения — время, за которое концентрация в крови...|снижается вдвое|удваивается|падает до нуля|Показатель помогает подбирать режим приёма
+1 мг — это сколько в микрограммах?|1000 мкг|100 мкг|10 000 мкг|Микрограмм — одна миллионная грамма`),
+A(2,10,'Команда','Новогодняя открытка','Тёплое слово коллеге ценится выше любой скидки.','Нарисуйте или составьте цифровую открытку через ИИ для коллеги из другого отдела. Отправьте руководителю того отдела или вручите лично, а здесь загрузите картинку и отметьте получателя.',['to',['Что написали на открытке',15],'img'],20),
+Q(3,11,'Логистика','Склад и GDP: уровень Pro','GDP — правила надлежащей дистрибьюторской практики: как мы храним и возим препараты.',`Карантинная зона на складе нужна для...|товара, ожидающего решения о качестве|новогодних украшений|отдыха паллет|Пока не решит отдел качества, продавать нельзя
+Код маркировки на упаковке лекарств в России — это...|уникальный двумерный код Data Matrix|штрихкод цены|QR на скидку|Он позволяет отследить путь упаковки
+Температурное отклонение при перевозке требует...|оценки влияния на качество отделом качества|пометки «ок»|ускорения доставки|Решение принимает ответственный по качеству
+ABC-анализ делит товары по...|вкладу в оборот|алфавиту|цвету упаковки|A — самые «весомые» позиции
+Оборачиваемость запасов показывает...|как быстро запас продаётся и обновляется|скорость машины|размер склада|Низкая оборачиваемость замораживает деньги и место
+Кросс-докинг — это...|перегрузка с приёмки на отгрузку без долгого хранения|хранение на крыше|вид упаковки|Экономит место, а его на Доминанте вечно мало
+Температурный логгер в грузе...|записывает температуру на всём пути|включает отопление|сканирует серию|Данные смотрят при приёмке
+Валидация склада подтверждает...|что условия хранения стабильно соблюдаются|красоту стеллажей|скорость лифта|Проводят и для холодильных камер`),
+A(4,14,'Команда','Рецепт хорошего дня','Профессионалы знают, как улучшить рабочий день себе и коллегам.','Придумайте «рецепт хорошего дня» по формату инструкции к лекарству. Без обещаний «вылечит». Лучшие прочитаем на корпоративе.',[['Название рецепта',4],['Состав',8],['Показания',8],['Дозировка',8],['Побочные эффекты',8]],20),
+Q(5,15,'Закупки','Тендеры и закупки','Знание правил закупок экономит нервы и дедлайны.',`44-ФЗ регулирует закупки...|для государственных и муниципальных нужд|только частных компаний|только зарубежные|Это закон о контрактной системе
+НМЦК — это...|начальная (максимальная) цена контракта|налог на медицину|номер медкарты|От неё отталкиваются участники
+Обеспечение заявки на тендере нужно, чтобы...|подтвердить серьёзность участия|получить премию|снизить налог|Деньги возвращают при соблюдении условий
+Демпинг в тендере — это...|резкое снижение цены ниже разумного уровня|рост склада|реклама|Победитель может не потянуть поставку
+ЖНВЛП — это...|перечень жизненно необходимых и важнейших лекарств|график доставки|вид упаковки|Для этих препаратов государство регулирует цены
+Кредит-нота поставщика...|уменьшает задолженность покупателя|увеличивает долг|заменяет договор|Её согласование — повод для праздника
+Спецификация к договору поставки — это...|приложение со списком товара, ценой и количеством|рекламный буклет|паспорт склада|Без неё непонятно, что именно везём
+Заявку на тендер лучше подавать...|с запасом по времени|в последнюю секунду|после дедлайна|Сбои площадки случаются в самый неудобный момент`),
+A(6,16,'Команда','Комплимент дня','Искренний комплимент работает лучше любого бонуса.','Скажите комплимент коллеге из другого отдела (лично или в чате) и опишите, что сказали и как он отреагировал.',['to',['Что вы сказали и как отреагировал коллега',25]],15),
+Q(7,17,'Фарм-знания','Безопасность и качество','Знать, что делать в нестандартной ситуации, важнее, чем помнить определения.',`Фармаконадзор — это...|мониторинг безопасности лекарств и побочных реакций|складской учёт|реклама|Сообщения о реакциях передают ответственным
+Клиент рассказал о побочной реакции на препарат. Что делаете?|передаёте информацию ответственным по процедуре|игнорируете|советуете выпить кофе|Каждое сообщение важно для безопасности
+Фальсифицированный препарат — это...|препарат с ложными сведениями о составе или источнике|просто дорогой|старый|Он опасен для здоровья
+Подозрение на фальсификат. Первое действие?|изолировать и сообщить в отдел качества|продать быстрее|выбросить|Дальше действуют уполномоченные
+Утилизация просроченных препаратов...|проводится по процедуре с документами|в обычный мусор|в унитаз|Это безопасность и экология
+Взаимодействие лекарств — это...|влияние одного препарата на эффект другого|совместная доставка|слияние договоров|Поэтому врачу нужно знать всё, что принимаешь
+Максимальная суточная доза — это...|максимум вещества за 24 часа|за месяц|за один приём в неделю|Превышать её без врача нельзя
+Противопоказание — это...|ситуация, когда препарат применять нельзя|рекомендация по хранению|скидка|Список указан в инструкции`),
+A(8,18,'Команда','Аптечка мечты','Команда сильнее, когда в ней люди из разных отделов.','Соберите мини-команду из 3–4 человек из разных отделов, сфотографируйтесь с «аптечкой мечты» из любых канцелярских предметов (степлер = пластырь) и загрузите фото.',[['Кто в команде (имена)',10],'img'],15),
+Q(9,21,'Продукты','Нутриенты: хард-режим','Минералы и витамины работают в связке. Проверим, как вы это понимаете.',`Какой минерал входит в состав гемоглобина?|железо|кальций|калий|Он переносит кислород
+Витамин C помогает усваивать...|негемовое железо из растительной пищи|йод|натрий|Поэтому железо часто сочетают с C
+Для усвоения кальция особенно важен витамин...|D|C|B12|Без него кальций усваивается хуже
+Основные омега-3 жирные кислоты — ЭПК и...|ДГК|АТФ|АДФ|Они есть в жирной рыбе
+Йод нужен для работы...|щитовидной железы|печени|желудка|Из йода строятся её гормоны
+Фолаты и витамин B12 вместе участвуют в...|кроветворении|слухе|вкусе|Дефицит одного из них может вести к анемии
+Дефицит витамина D чаще встречается...|зимой в северных широтах|летом на юге|только у спортсменов|Мало солнца — мало витамина D
+Магний в организме участвует в...|работе мышц и нервной системы|цветовом зрении|вкусе|Один из ключевых минералов`),
+A(10,22,'Продукты','Питч за 30 секунд','Умение коротко и ясно рассказать о пользе продукта нужно в любом отделе.','Выберите продукт и за 30 секунд расскажите о нём коллеге из другого отдела, без обещаний вроде «вылечит». Запишите здесь свой питч.',[['Ваш питч (текстом)',80]],15),
+A(11,23,'Комикс','Реплика для комикса','Лучшие реплики попадут в продолжение комикса.','Придумайте реплику для комикса «Тайный Санта в Солотрейд»: кто говорит и в какой ситуации.',[['Кто говорит и в каком кадре',10],['Реплика',10]],10),
+Q(12,24,'Финал','Финальный босс: микс','Последний квиз. Собрали всё понемногу.',`GDP расшифровывается как...|Good Distribution Practice|Great Drug Production|General Delivery Plan|Надлежащая дистрибьюторская практика
+GMP — это правила для...|производства лекарств|рекламы|курьеров|Надлежащая производственная практика
+Первичная упаковка — это...|контактирующая с лекарством (блистер, флакон)|коробка|паллета|Вторичная — картонная пачка
+Серия и срок годности на упаковке нужны для...|прослеживаемости и контроля качества|красоты|скидок|Так находят нужную партию
+Остаточный срок годности при приёмке — это...|сколько срока осталось на момент приёмки|срок договора|срок гарантии на стеллаж|Его проверяют при приёмке
+Акт о расхождениях составляют, когда...|принятое не совпадает с документами|поздравляют коллегу|переезжает склад|Фиксируют недостачу или пересортицу
+БАД и лекарство отличаются тем, что...|БАД не лечит и не заменяет лечение|БАД сильнее|лекарства безопаснее всегда|Эта грань важна в работе
+Какой принцип склада гласит «первым уходит то, что раньше истекает»?|FEFO|ABC|SKU|First Expired, First Out`),
+A(13,25,'Финал','Новогоднее желание','Последняя таблетка: капсула добра.','Напишите пожелание на 2027 год для компании или коллектива. Самые тёплые и смешные прочитаем на корпоративе.',[['Ваше пожелание',15]],10)];
+var Y=2026,M=11,demo=location.hash==='#demo',st={n:'',r:{}};
+try{st=JSON.parse(localStorage.getItem('adv26'))||st}catch(e){}
+function save(){chk();try{localStorage.setItem('adv26',JSON.stringify(st))}catch(e){}sync()}
+function $(i){return document.getElementById(i)}
+var MAX=T.reduce(function(a,t){return a+t.p},0)+25;
+function open(t){return demo||new Date()>=new Date(Y,M,t.d)}
+function tot(){var g=st.g||{};return Object.keys(st.r).reduce(function(a,k){return a+st.r[k]},0)+Math.min(15,g.snake||0)+(g.mem?10:0)}
+function titleFor(s){var f=s/MAX;return f>=.9?['Фарм-гуру года','Знает всё: от Rx до холодовой цепи.']:f>=.7?['Витаминный шторм','Заряжен как B12 с утра.']:f>=.45?['Надёжный блистер','Стабильный участник команды.']:['Стартовая доза','Главное — вовремя прийти на корпоратив!']}
+function draw(){chk();achs();
+$('nm').value=st.n;$('sc').textContent=tot();$('mx').textContent='из '+MAX;$('mt').style.width=(tot()/MAX*100)+'%';
+var h='';T.forEach(function(t){var o=open(t),dn=st.r[t.id]!==undefined;
+h+='<button class="pill'+(dn?' done':'')+'" data-i="'+t.id+'" '+(o?'':'disabled')+' aria-label="День '+t.d+' декабря">'+(dn?'✓':(o?t.d:'🔒'))+'</button>'});
+$('strip').innerHTML=h;
+var all=Object.keys(st.r).length===T.length;
+$('fin').innerHTML='<h2>'+(all?'Блистер пуст! 🎉':'Итоги будут здесь')+'</h2>'+(all?'<p><b>'+titleFor(tot())[0]+'</b>. '+titleFor(tot())[1]+' Баллов: '+tot()+' из '+MAX+'.</p><p>Отправьте результат организатору:</p><textarea id="rs" rows="2" readonly>'+(st.n||'Без имени')+': '+tot()+'/'+MAX+' баллов, титул «'+titleFor(tot())[0]+'»</textarea>':'<p style="color:var(--mute)">Откройте все 13 таблеток, чтобы получить титул и код результата. Новая таблетка открывается каждый рабочий день с 9 по 25 декабря.</p>');
+}
+function mix(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),v=a[i];a[i]=a[j];a[j]=v}return a}
+var curTask=0,subs={},lastSig='';
+function dep(n){var p=(roster.people||[]).filter(function(q){return q.n==n})[0];return p&&p.d}
+function toSel(i){var a=(roster.people||[]).filter(function(p){return p.a&&p.n!=st.n});
+return a.length?'<select class="name" id="f'+i+'"><option value="">Выберите коллегу</option>'+a.map(function(p){return'<option>'+esc(p.n)+'</option>'}).join('')+'</select>':'<input class="name" id="f'+i+'" placeholder="Имя коллеги">'}
+function mailto(t,sb){var P=roster.people||[],to=P.filter(function(p){return p.n==sb.to})[0],em=(to&&to.e)||roster.org||'';
+var body='От: '+(st.n||'')+(sb.to?'\nКому: '+sb.to:'')+'\n\n'+(sb.t||[]).map(function(x){return x[0]+': '+x[1]}).join('\n')+(sb.img?'\n\nФото: '+location.origin+'/_blob/'+sb.img:'');
+return'mailto:'+em+'?subject='+encodeURIComponent('Солотрейд · '+t.t)+'&body='+encodeURIComponent(body)}
+function aform(t,id,done){var sb=((subs[UID]||{}).s||{})[id],h='<p><b>'+t.q+'</b></p>';if(roster.org)h+='<p class="m">📧 Результат можно отправить на почту: <a href="mailto:'+esc(roster.org)+'">'+esc(roster.org)+'</a></p>';
+if(!DB||!UID)return h+'<p class="m">Отправка заданий работает на опубликованной странице, открытой из аккаунта организации.</p>';
+if(done||(sb&&sb.st=='ok'))h+='<div class="fb g">✅ Принято! +'+t.p+' баллов.</div>';
+else if(sb&&sb.st=='p')h+='<div class="fb">⏳ Отправлено, ждёт проверки организатора. Баллы придут после подтверждения.</div>';
+else{if(sb&&sb.st=='no')h+='<div class="fb b">↩ Нужно доработать: '+esc(sb.cm||'без комментария')+'</div>';
+h+=t.f.map(function(f,i){if(f=='to')return'<label class="m">Кому (коллега из другого отдела)</label>'+toSel(i);if(f=='img')return'<label class="m">Фото или картинка</label><input type="file" id="f'+i+'" accept="image/*" style="display:block;margin:6px 0">';return'<label class="m">'+f[0]+'</label><textarea id="f'+i+'" rows="'+(f[1]>40?4:2)+'" placeholder="Минимум '+f[1]+' символов"></textarea>'}).join('')+'<button class="go" id="sb" style="margin-top:10px">Отправить на проверку (+'+t.p+')</button><div class="fb" id="sm"></div>'}
+if(sb)h+='<p style="margin-top:12px"><a class="go" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="'+esc(mailto(t,sb))+'">✉️ Отправить на email</a></p><p class="m">Откроется ваша почта с готовым письмом: адресат — коллега из списка (если у него указан email), иначе организатор.</p>';
+return h}
+function abind(t){var b=$('sb');if(!b)return;b.onclick=async function(){var m=$('sm'),o={},img=null,bad='';
+for(var i=0;i<t.f.length&&!bad;i++){var f=t.f[i];
+if(f=='to'){var v=$('f'+i).value.trim();if(!v)bad='Выберите получателя.';else if(v==st.n)bad='Нельзя отправлять самому себе.';else if(dep(st.n)&&dep(v)&&dep(st.n)==dep(v))bad='Нужен коллега из другого отдела.';else o.to=v}
+else if(f=='img'){var fl=$('f'+i).files[0];if(!fl||!/^image\//.test(fl.type))bad='Загрузите картинку.';else if(fl.size>8e6)bad='Файл больше 8 МБ.';else img=fl}
+else{var w=$('f'+i).value.trim();if(w.length<f[1])bad='«'+f[0]+'»: минимум '+f[1]+' символов.';else if(/вылеч|излеч|гаранти|100 ?%/i.test(w))bad='Без обещаний «вылечит» и гарантий, пожалуйста.';else(o.t=o.t||[]).push([f[0],w])}}
+if(!bad&&!st.n)bad='Сначала выберите себя вверху страницы.';
+if(bad){m.textContent=bad;m.className='fb b';return}
+b.disabled=true;m.className='fb';m.textContent='Отправляю…';
+try{if(img){if(!A)throw 0;var r=await A.upload(img);o.img=r.id}
+var d=JSON.parse(JSON.stringify(subs[UID]||{}));d.name=st.n;d.s=d.s||{};o.st='p';o.ts=Date.now();d.s[t.id]=o;await DB.doc('subs/'+UID).set(d)}
+catch(e){m.textContent='Не получилось отправить. Попробуйте ещё раз.';m.className='fb b';b.disabled=false}}}
+function show(id){curTask=id;
+var t=T.filter(function(x){return x.id==id})[0],done=st.r[id]!==undefined,V=$('view');
+var h='<div class="task"><span class="tag">'+t.d+' декабря · '+t.tag+'</span><h2>'+t.t+'</h2><div class="learn">💡 '+t.learn+'</div>';
+st.p=st.p||{};var pr=t.k=='q'?(st.p[id]=st.p[id]||[]):[],n=t.qs?t.qs.length:0;
+if(t.k=='q'){
+ if(done)h+='<p><b>Раунд пройден! Верных ответов: '+st.r[id]+' из '+n+'.</b></p><p class="m">Баллы уже в рейтинге. Приходи за новой таблеткой.</p>';
+ else{var i=pr.length,pa=t.qs[i].split('|'),op=mix([{c:1,t:pa[1]},{t:pa[2]},{t:pa[3]}]);
+  h+='<p class="m">Вопрос '+(i+1)+' из '+n+'</p><p><b>'+pa[0]+'</b></p>'+op.map(function(o){return'<button class="opt" data-c="'+(o.c||0)+'">'+o.t+'</button>'}).join('')+'<div id="fb"></div>'}}
+else h+=aform(t,id,done);
+V.innerHTML=h+'</div>';
+V.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){var ok=b.dataset.c=='1',i=pr.length;
+ V.querySelectorAll('.opt').forEach(function(o){o.disabled=true;if(o.dataset.c=='1')o.classList.add('good')});if(!ok)b.classList.add('bad');
+ pr.push(ok?1:0);var last=pr.length==n;
+ $('fb').innerHTML='<div class="fb '+(ok?'g':'b')+'">'+(ok?'Верно! ':'Мимо. ')+t.qs[i].split('|')[4]+'</div><button class="go" id="nx" style="margin-top:12px">'+(last?'Узнать результат':'Дальше')+'</button>';
+ $('nx').onclick=function(){if(last){st.r[id]=pr.reduce(function(a,c){return a+c},0);save();draw()}else save();show(id)};$('nx').focus()}});
+if(t.k=='a')abind(t);
+V.scrollIntoView({behavior:'smooth',block:'nearest'});
+$('strip').querySelectorAll('.pill').forEach(function(p){p.classList.toggle('open',p.dataset.i==id)})}
+function sapply(){var m=(subs[UID]||{}).s||{},ch=0,sig='';Object.keys(m).forEach(function(k){sig+=k+m[k].st;var t=T.filter(function(x){return x.id==k})[0];if(t&&m[k].st=='ok'&&st.r[k]===undefined){st.r[k]=t.p;ch=1}});
+if(ch){save();draw()}
+if(sig!==lastSig){lastSig=sig;var c=T.filter(function(x){return x.id==curTask})[0];if(c&&c.k=='a')show(curTask)}}
+function rv(){if(!(OWN||demo||ADM))return;var h='',n=0;
+Object.keys(subs).forEach(function(u){var ss=subs[u].s||{};Object.keys(ss).forEach(function(k){var x=ss[k];if(x.st!='p')return;var t=T.filter(function(q){return q.id==k})[0];if(!t)return;n++;
+h+='<div class="rvi"><b>'+esc(subs[u].name||'?')+'</b> · '+esc(t.t)+(x.to?' → '+esc(x.to):'')+(x.t||[]).map(function(f){return'<p class="m"><i>'+esc(f[0])+':</i> '+esc(f[1])+'</p>'}).join('')+(x.img?'<img src="/_blob/'+esc(x.img)+'" alt="" style="max-width:100%;max-height:220px;border-radius:12px;display:block;margin:6px 0">':'')+'<input class="name" placeholder="Комментарий, если возвращаете" style="margin:6px 0"><button class="go" data-u="'+esc(u)+'" data-t="'+k+'" data-a="ok">✓ Принять</button> <button class="lk" data-u="'+esc(u)+'" data-t="'+k+'" data-a="no">↩ Вернуть</button></div>'})});
+$('rv').innerHTML='<h2 style="font-size:18px;margin-top:20px">Проверка заданий ('+n+')</h2>'+(h||'<p class="m">Новых отправок нет.</p>')}
+$('rv').onclick=function(e){var b=e.target.closest('button');if(!b||!DB)return;var u=b.dataset.u,d=JSON.parse(JSON.stringify(subs[u]||{})),x=d.s&&d.s[b.dataset.t];if(!x)return;x.st=b.dataset.a;if(x.st=='no'){var c=b.closest('.rvi').querySelector('input');x.cm=c?c.value:''}DB.doc('subs/'+u).set(d).catch(function(){})};
+$('strip').onclick=function(e){var b=e.target.closest('.pill');if(b&&!b.disabled)show(b.dataset.i)};
+
+var ADM=location.hash==='#admin',roster={people:[]},SKS=null;try{roster=JSON.parse(localStorage.getItem('advros'))||roster}catch(e){}
+var AC=[['hi','🎄','Я в игре','Выбери себя в списке',function(){return!!st.n}],
+['p1','💊','Первая таблетка','Реши любое задание',function(){return Object.keys(st.r).length>0}],
+['ace','🎯','Без ошибок','Раунд на 10 из 10',function(){return T.some(function(t){return t.k=='q'&&st.r[t.id]==t.qs.length})}],
+['half','⚡','Полпути','Выполни 7 заданий',function(){return Object.keys(st.r).length>=7}],
+['team','🤝','Душа компании','Все творческие задания',function(){return T.filter(function(t){return t.k=='a'}).every(function(t){return st.r[t.id]!==undefined})}],
+['snk','🐍','Змей-аптекарь','10 очков в змейке',function(){return(st.g||{}).snake>=10}],
+['mem','🧠','Память фармацевта','Победи в мемори',function(){return!!(st.g||{}).mem}],
+['meme','😂','Мемолог','Загрузи мем',function(){try{return memes[UID].items.length>0}catch(e){return false}}],
+['guru','🏆','Фарм-гуру','85% баллов',function(){return tot()/MAX>=.85}],
+['all','🎉','Блистер пуст','Все 13 заданий',function(){return Object.keys(st.r).length>=T.length}]];
+function toast(m){var d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},3500)}
+function chk(){var e=AC.filter(function(a){return a[4]()}).map(function(a){return a[0]}),old=st.ach||[],nw=e.filter(function(i){return old.indexOf(i)<0});
+if(!nw.length)return;st.ach=old.concat(nw);toast('🏅 Ачивка: '+AC.filter(function(x){return x[0]==nw[0]})[0][2]);save()}
+function achs(){var h='<h2>🏅 Ачивки: '+(st.ach||[]).length+' из '+AC.length+'</h2><p class="m">Открываются сами. Первые две доступны каждому: выбери себя и реши одно задание.</p><div class="ag">';
+AC.forEach(function(a){var on=(st.ach||[]).indexOf(a[0])>-1,c=0;Object.keys(players||{}).forEach(function(k){if((players[k].ach||[]).indexOf(a[0])>-1)c++});
+h+='<div class="ach'+(on?' on':'')+'"><b>'+a[1]+'</b><strong>'+a[2]+'</strong><div class="m">'+a[3]+'</div><small>у '+c+' коллег</small></div>'});
+$('ach').innerHTML=h+'</div>'}
+function tab(id){document.querySelectorAll('.tab').forEach(function(e){e.classList.toggle('on',e.id==id)});document.querySelectorAll('#nv button').forEach(function(b){b.classList.toggle('on',b.dataset.t==id)});if(id!='t-game'&&SKS)SKS()}
+$('nv').onclick=function(e){var b=e.target.closest('button');if(b)tab(b.dataset.t)};
+function nameUI(){var w=$('nmw'),act=(roster.people||[]).filter(function(p){return p.a});
+if(act.length)w.innerHTML='<select class="name" id="nm"><option value="">Выбери себя в списке</option>'+act.map(function(p){return'<option>'+esc(p.n)+'</option>'}).join('')+'</select>';
+else w.innerHTML='<input class="name" id="nm" placeholder="Твоё имя и фамилия" maxlength="40" aria-label="Имя">';
+var n=$('nm');n.value=st.n;n.onchange=n.oninput=function(e){st.n=e.target.value;save();var r=$('rs');if(r)draw()}}
+function adm(){if(!(OWN||demo||ADM))return;var P=roster.people||[],ac=P.filter(function(p){return p.a}),nm={};
+Object.keys(players||{}).forEach(function(k){nm[players[k].name]=1});var ns=ac.filter(function(p){return!nm[p.n]});
+$('ra').innerHTML='<p class="m">В списке: '+P.length+', активных: '+ac.length+'. Уже играют: '+(ac.length-ns.length)+'.</p>'+(ns.length?'<p class="m"><b>Ещё не зашли ('+ns.length+'):</b> '+ns.map(function(p){return esc(p.n)}).join(', ')+'</p>':'')}
+$('rf').onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var t=r.result;if(/\uFFFD/.test(t)){var r2=new FileReader();r2.onload=function(){$('rt').value=r2.result};r2.readAsText(f,'windows-1251')}else $('rt').value=t};r.readAsText(f)};
+$('ru').onclick=function(){var seen={},arr=[];$('rt').value.split(/\r?\n/).forEach(function(l,i){var c=l.split(/[;\t,]/).map(function(x){return x.trim()});if(!c[0]||(i==0&&/фио|имя|сотрудник|name/i.test(c[0])))return;if(seen[c[0]])return;seen[c[0]]=1;arr.push({n:c[0],d:c[1]||'—',a:!/^(0|нет|no|false|неакт|уволен|-)/i.test(c[2]||'1'),e:c[3]||''})});
+if(!arr.length&&$('ro').value.trim()&&DB){DB.doc('roster/list').set({people:roster.people||[],org:$('ro').value.trim()}).then(function(){$('rm').textContent='Email организатора сохранён'});return}
+if(!arr.length){$('rm').textContent='Список пуст.';return}
+if(!DB){roster={people:arr};try{localStorage.setItem('advros',JSON.stringify(roster))}catch(e){}nameUI();adm();lb();$('rm').textContent='Загружено локально: '+arr.length+' (общий список работает на опубликованной странице)';return}
+DB.doc('roster/list').set({people:arr,org:$('ro').value.trim()||roster.org||''}).then(function(){$('rm').textContent='Загружено: '+arr.length}).catch(function(){$('rm').textContent='Не удалось сохранить.'})};
+function mix2(a){return mix(a)}
+function snake(){var c=$('cv'),x=c.getContext('2d'),N=15,Z=20,sn=[],d={x:1,y:0},nd=d,ap={x:3,y:3},sc=0,tm=0;
+function bg(){x.fillStyle='#17133a';x.fillRect(0,0,300,300)}
+function dr(){bg();x.font='16px serif';x.textBaseline='top';x.fillText('💊',ap.x*Z+1,ap.y*Z+1);x.fillStyle='#2fd4a0';sn.forEach(function(s){x.fillRect(s.x*Z+1,s.y*Z+1,Z-2,Z-2)})}
+function pl(){do{ap={x:Math.random()*N|0,y:Math.random()*N|0}}while(sn.some(function(s){return s.x==ap.x&&s.y==ap.y}))}
+function stop(){clearInterval(tm);tm=0}
+function step(){d=nd;var h={x:sn[0].x+d.x,y:sn[0].y+d.y};
+if(h.x<0||h.y<0||h.x>=N||h.y>=N||sn.some(function(s){return s.x==h.x&&s.y==h.y})){stop();$('ss').textContent='Игра окончена: '+sc;st.g=st.g||{};if(sc>(st.g.snake||0)){st.g.snake=sc;save();draw()}return}
+sn.unshift(h);if(h.x==ap.x&&h.y==ap.y){sc++;$('sk').textContent=sc;pl()}else sn.pop();dr()}
+function sd(a,b){if(a!=-d.x||b!=-d.y)nd={x:a,y:b}}
+$('sg').onclick=function(){stop();sn=[{x:7,y:7},{x:6,y:7},{x:5,y:7}];d=nd={x:1,y:0};sc=0;$('sk').textContent=0;$('ss').textContent='';pl();dr();tm=setInterval(step,130)};
+document.addEventListener('keydown',function(e){if(!tm)return;var m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]}[e.key];if(m){e.preventDefault();sd(m[0],m[1])}});
+document.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){var v=b.dataset.d.split(',');sd(+v[0],+v[1])}});
+var tx,ty;c.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+c.addEventListener('touchend',function(e){var a=e.changedTouches[0].clientX-tx,b=e.changedTouches[0].clientY-ty;if(Math.abs(a)>Math.abs(b))sd(a>0?1:-1,0);else sd(0,b>0?1:-1)},{passive:true});
+bg();SKS=stop}
+function mem(){var E=['💊','🍊','🌞','🐟','🥕','🦷'],cs=mix(E.concat(E)),op=[],mv=0,got=0,lk=0;
+$('mg').innerHTML=cs.map(function(e,i){return'<button class="cd" data-i="'+i+'" aria-label="карта">?</button>'}).join('');$('mm').textContent='Ходов: 0';
+$('mg').onclick=function(ev){var b=ev.target.closest('.cd');if(!b||lk||b.classList.contains('up'))return;b.textContent=cs[b.dataset.i];b.classList.add('up');op.push(b);
+if(op.length<2)return;mv++;$('mm').textContent='Ходов: '+mv;
+if(op[0].textContent==op[1].textContent){op=[];got++;if(got==6){$('mm').textContent='Победа за '+mv+' ходов! 🎉';st.g=st.g||{};st.g.mem=Math.min(st.g.mem||99,mv);save();draw()}}
+else{lk=1;setTimeout(function(){op.forEach(function(o){o.textContent='?';o.classList.remove('up')});op=[];lk=0},700)}}}
+$('mn').onclick=mem;snake();mem();nameUI();
+
+draw();
+if(!demo){var nx=T.filter(function(t){return open(t)&&st.r[t.id]===undefined})[0];if(nx)show(nx.id);else $('view').innerHTML='<div class="task"><h2>Скоро начнём!</h2><p>Первая таблетка откроется 9 декабря.</p></div>'}
+
+var DB=null,UID=null,A=null,OWN=false,tk=null,players={},likes={},memes={};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function sync(){if(!DB||!UID)return;clearTimeout(tk);tk=setTimeout(function(){DB.doc('players/'+UID).set({name:st.n||'Аноним',total:tot(),n:Object.keys(st.r).length,r:st.r,g:st.g||{},ach:st.ach||[]}).catch(function(){})},500)}
+function lb(){var R=roster.people||[],am={},dm={};R.forEach(function(p){dm[p.n]=p.d;if(p.a)am[p.n]=1});
+var a=Object.keys(players||{}).map(function(k){return players[k]}).filter(function(p){return!R.length||am[p.name]}).sort(function(x,y){return y.total-x.total||y.n-x.n});
+var h='<h2>🏆 Рейтинг</h2>';
+if(!DB)h+='<p class="m">Общий рейтинг появится, когда страница откроется из аккаунта Claude.</p>';
+else if(!a.length)h+='<p class="m">Пока пусто. Реши первое задание и стань лидером!</p>';
+else h+='<ol class="lb">'+a.slice(0,20).map(function(p,i){return'<li><span>'+(['🥇','🥈','🥉'][i]||(i+1))+'</span><b>'+esc(p.name)+' <small>🏅'+(p.ach||[]).length+'</small></b><i>'+p.total+'</i></li>'}).join('')+'</ol>';
+if(R.length&&a.length){var ds={};a.forEach(function(p){var d=dm[p.name]||'—';(ds[d]=ds[d]||[]).push(p.total)});
+h+='<h2 style="margin-top:22px;font-size:18px">🏢 Зачёт отделов (среднее)</h2><ol class="lb">'+Object.keys(ds).map(function(d){return[d,ds[d].reduce(function(x,y){return x+y},0)/ds[d].length]}).sort(function(x,y){return y[1]-x[1]}).map(function(r,i){return'<li><span>'+(i+1)+'</span><b>'+esc(r[0])+'</b><i>'+Math.round(r[1])+'</i></li>'}).join('')+'</ol>'}
+$('lb').innerHTML=h}
+function wall(){var all=[],lc={};
+Object.keys(memes).forEach(function(u){((memes[u]||{}).items||[]).forEach(function(m){all.push({u:u,n:memes[u].name,m:m})})});
+Object.keys(likes).forEach(function(u){((likes[u]||{}).ids||[]).forEach(function(i){lc[i]=(lc[i]||0)+1})});
+all.sort(function(a,b){return(lc[b.m.id]||0)-(lc[a.m.id]||0)||b.m.t-a.m.t});
+var mine=((likes[UID]||{}).ids)||[],w=$('wall');
+if(!all.length){w.innerHTML='<p class="m">Пока ни одного мема. Будь первым!</p>';return}
+w.innerHTML=all.map(function(x,i){var id=esc(x.m.id);return'<figure>'+(i==0&&lc[x.m.id]?'<em>👑 Мем-король</em>':'')+'<img loading="lazy" src="/_blob/'+id+'" alt="'+esc(x.m.cap||'мем')+'"><figcaption>'+esc(x.m.cap||'')+'<small>'+esc(x.n||'')+'</small></figcaption><div><button class="lk" data-id="'+id+'">'+(mine.indexOf(x.m.id)>-1?'❤️':'🤍')+' '+(lc[x.m.id]||0)+'</button>'+((x.u===UID||OWN)?'<button class="lk" data-del="'+id+'" data-u="'+esc(x.u)+'" aria-label="Удалить">🗑</button>':'')+'</div></figure>'}).join('')}
+$('wall').onclick=function(e){var b=e.target.closest('button');if(!b||!DB||!UID)return;
+if(b.dataset.id){var ids=(((likes[UID]||{}).ids)||[]).slice(),i=ids.indexOf(b.dataset.id);if(i>-1)ids.splice(i,1);else ids.push(b.dataset.id);DB.doc('likes/'+UID).set({ids:ids}).catch(function(){})}
+else if(b.dataset.del){var u=b.dataset.u,it=((memes[u]||{}).items||[]).filter(function(m){return m.id!==b.dataset.del});DB.doc('memes/'+u).set({name:memes[u].name,items:it}).catch(function(){})}};
+function form(){var f=$('mf');
+if(!(DB&&A&&UID)){f.innerHTML='<p class="m">Загрузка фото доступна, когда страница открыта из аккаунта организации.</p>';return}
+f.innerHTML='<input class="name" id="cap" placeholder="Подпись к мему" maxlength="80"><input type="file" id="fl" accept="image/*" style="margin:10px 0;display:block"><button class="go" id="up">Опубликовать</button><div class="fb" id="ms"></div>';
+$('up').onclick=async function(){var fl=$('fl').files[0],ms=$('ms');
+if(!fl||!/^image\//.test(fl.type)){ms.textContent='Выберите картинку.';return}
+if(fl.size>8e6){ms.textContent='Файл больше 8 МБ, выберите поменьше.';return}
+var cur=((memes[UID]||{}).items||[]);if(cur.length>=5){ms.textContent='Максимум 5 мемов на человека. Удалите один (🗑).';return}
+$('up').disabled=true;ms.textContent='Загружаю…';
+try{var r=await A.upload(fl);await DB.doc('memes/'+UID).set({name:st.n||'Аноним',items:cur.concat([{id:r.id,cap:$('cap').value,t:Date.now()}])});ms.textContent='Готово! Мем на стене.';$('fl').value='';$('cap').value=''}
+catch(er){ms.textContent='Не получилось загрузить. Попробуйте ещё раз.'}
+$('up').disabled=false}}
+function tools(){$('tb-adm').hidden=!(OWN||demo||ADM);if(!(OWN||demo||ADM))return;adm();
+$('tools').innerHTML='<button id="td">'+(demo?'🔒 Выключить режим проверки':'🔓 Режим проверки: открыть все дни')+'</button><button id="tr">Сбросить мои баллы</button>';
+$('td').onclick=function(){demo=!demo;draw();tools();if(demo)show(1)};
+$('tr').onclick=function(){st.r={};st.p={};save();draw();$('view').innerHTML=''}}
+lb();wall();form();tools();
+(async function(){try{
+if(!window.claude)return;
+var u=await claude.use('user');if(u){UID=await u.id();OWN=await u.isOwner()}
+DB=await claude.use('db');A=await claude.use('assets');
+if(!DB||!UID){DB=null;lb();return}
+var me=await DB.doc('players/'+UID).get();
+if(me.exists){var d=me.data();if(d.r)Object.keys(d.r).forEach(function(k){if(st.r[k]===undefined)st.r[k]=d.r[k]});if(!st.n&&d.name)st.n=d.name;if(d.g){st.g=st.g||{};if(d.g.snake>(st.g.snake||0))st.g.snake=d.g.snake;if(d.g.mem&&(!st.g.mem||d.g.mem<st.g.mem))st.g.mem=d.g.mem}st.ach=(st.ach||[]).concat((d.ach||[]).filter(function(i){return(st.ach||[]).indexOf(i)<0}));try{localStorage.setItem('adv26',JSON.stringify(st))}catch(e){}}
+draw();sync();tools();form();
+var er=function(){};
+DB.collection('players').onSnapshot(function(s){players={};s.docs.forEach(function(x){players[x.id]=x.data()});lb();achs();adm()},er);
+DB.collection('memes').onSnapshot(function(s){memes={};s.docs.forEach(function(x){memes[x.id]=x.data()});wall();chk();achs()},er);
+DB.collection('roster').onSnapshot(function(s){roster={people:[]};s.docs.forEach(function(x){if(x.id=='list')roster=x.data()});if(roster.org&&!$('ro').value)$('ro').value=roster.org;nameUI();draw();lb();adm()},er);
+DB.collection('subs').onSnapshot(function(s){subs={};s.docs.forEach(function(x){subs[x.id]=x.data()});sapply();rv()},er);
+DB.collection('likes').onSnapshot(function(s){likes={};s.docs.forEach(function(x){likes[x.id]=x.data()});wall()},er);
+}catch(e){}})();
+</script></body></html>
