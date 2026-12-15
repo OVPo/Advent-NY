@@ -279,12 +279,20 @@ if(!demo){var nx=T.filter(function(t){return open(t)&&st.r[t.id]===undefined})[0
 
 var DB=null,UID=null,A=null,OWN=false,tk=null,players={},likes={},memes={};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function sync(){if(!DB||!UID)return;clearTimeout(tk);tk=setTimeout(function(){DB.doc('players/'+UID).set({name:st.n||'Аноним',total:tot(),n:Object.keys(st.r).length,r:st.r,g:st.g||{},ach:st.ach||[]}).catch(function(){})},500)}
+var playersError='';
+var writeChain=Promise.resolve();
+function sync(){
+ if(!DB||!UID)return;
+ var payload={name:st.n||'Аноним',total:tot(),n:Object.keys(st.r||{}).length,r:st.r||{},g:st.g||{},ach:st.ach||[],updatedAt:Date.now()};
+ writeChain=writeChain.then(function(){return DB.doc('players/'+UID).set(payload,{merge:true})})
+ .catch(function(e){playersError='Не удалось сохранить результат в общей базе: '+(e&&e.message?e.message:'проверьте доступ к базе');console.error('Player save failed',e);lb()});
+}
 function lb(){var R=roster.people||[],am={},dm={};R.forEach(function(p){dm[p.n]=p.d;if(p.a)am[p.n]=1});
-var a=Object.keys(players||{}).map(function(k){return players[k]}).filter(function(p){return!R.length||am[p.name]}).sort(function(x,y){return y.total-x.total||y.n-x.n});
+var a=Object.keys(players||{}).map(function(k){return players[k]}).filter(function(p){return p&&p.name&&(!R.length||am[p.name])}).sort(function(x,y){return (Number(y.total)||0)-(Number(x.total)||0)||String(x.name).localeCompare(String(y.name),'ru')});
 var h='<h2>🏆 Рейтинг</h2>';
-if(!DB)h+='<p class="m">Общий рейтинг появится, когда страница откроется из аккаунта Claude.</p>';
-else if(!a.length)h+='<p class="m">Пока пусто. Реши первое задание и стань лидером!</p>';
+if(!DB)h+='<p class="m">Общий рейтинг доступен после входа в корпоративный аккаунт.</p>';
+else if(playersError)h+='<p class="fb b">'+esc(playersError)+'</p>';
+else if(!a.length)h+='<p class="m">Пока нет опубликованных результатов. Пройдите задание, чтобы попасть в рейтинг.</p>';
 else h+='<ol class="lb">'+a.slice(0,20).map(function(p,i){return'<li><span>'+(['🥇','🥈','🥉'][i]||(i+1))+'</span><b>'+esc(p.name)+' <small>🏅'+(p.ach||[]).length+'</small></b><i>'+p.total+'</i></li>'}).join('')+'</ol>';
 if(R.length&&a.length){var ds={};a.forEach(function(p){var d=dm[p.name]||'—';(ds[d]=ds[d]||[]).push(p.total)});
 h+='<h2 style="margin-top:22px;font-size:18px">🏢 Зачёт отделов (среднее)</h2><ol class="lb">'+Object.keys(ds).map(function(d){return[d,ds[d].reduce(function(x,y){return x+y},0)/ds[d].length]}).sort(function(x,y){return y[1]-x[1]}).map(function(r,i){return'<li><span>'+(i+1)+'</span><b>'+esc(r[0])+'</b><i>'+Math.round(r[1])+'</i></li>'}).join('')+'</ol>'}
@@ -328,14 +336,14 @@ try{await AD.mail($('cs').value,t,st.n||ME);x.className='fb g';x.textContent='О
 $('cm').disabled=false};
 window.fbReady=async function(ad){try{
 AD=ad;DB=ad.DB;A=ad.A;UID=ad.uid;ME=ad.email;
-try{if(localStorage.getItem('advuid')!=UID){st={n:'',r:{},p:{},g:{},ach:[]};localStorage.setItem('advuid',UID)}}catch(e){}
+try{if(localStorage.getItem('advuid')!=UID){st={n:'',r:{},p:{},g:{},ach:[]};localStorage.setItem('advuid',UID);localStorage.setItem('adv26',JSON.stringify(st))}}catch(e){}
 var ad2=await DB.doc('config/admins').get().catch(function(){return null});
 OWN=!!(ad2&&ad2.exists&&(ad2.data().emails||[]).map(function(x){return String(x).toLowerCase()}).indexOf(ME.toLowerCase())>-1);
 var me=await DB.doc('players/'+UID).get();
-if(me.exists){var d=me.data();if(d.r)Object.keys(d.r).forEach(function(k){if(st.r[k]===undefined)st.r[k]=d.r[k]});if(!st.n&&d.name)st.n=d.name;if(d.g){st.g=st.g||{};if(d.g.snake>(st.g.snake||0))st.g.snake=d.g.snake;if(d.g.mem&&(!st.g.mem||d.g.mem<st.g.mem))st.g.mem=d.g.mem}st.ach=(st.ach||[]).concat((d.ach||[]).filter(function(i){return(st.ach||[]).indexOf(i)<0}));try{localStorage.setItem('adv26',JSON.stringify(st))}catch(e){}}
+if(me.exists){var d=me.data();if(d.r)Object.keys(d.r).forEach(function(k){st.r[k]=Math.max(Number(st.r[k])||0,Number(d.r[k])||0)});if(d.name)st.n=d.name;if(d.g){st.g=st.g||{};st.g.snake=Math.max(Number(st.g.snake)||0,Number(d.g.snake)||0);if(d.g.mem&&(!st.g.mem||d.g.mem<st.g.mem))st.g.mem=d.g.mem}st.ach=Array.from(new Set((st.ach||[]).concat(d.ach||[])));try{localStorage.setItem('adv26',JSON.stringify(st))}catch(e){}}
 draw();sync();tools();form();cab();
-var er=function(e){console.warn(e)};
-DB.collection('players').onSnapshot(function(s){players={};s.docs.forEach(function(x){players[x.id]=x.data()});lb();achs();adm();cab()},er);
+var er=function(e){console.error(e);playersError='Ошибка чтения общей базы: '+(e&&e.message?e.message:'проверьте права доступа Firestore');lb()};
+DB.collection('players').onSnapshot(function(s){playersError='';players={};s.docs.forEach(function(x){players[x.id]=x.data()});lb();achs();adm();cab()},er);
 DB.collection('memes').onSnapshot(function(s){memes={};s.docs.forEach(function(x){memes[x.id]=x.data()});wall();chk();achs()},er);
 DB.collection('roster').onSnapshot(function(s){roster={people:[]};s.docs.forEach(function(x){if(x.id=='list')roster=x.data()});if(roster.org&&!$('ro').value)$('ro').value=roster.org;
 var mm=(roster.people||[]).filter(function(p){return(p.e||'').toLowerCase()==ME.toLowerCase()})[0];if(mm&&st.n!=mm.n){st.n=mm.n;save()}
