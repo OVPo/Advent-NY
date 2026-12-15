@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Только вошедшие сотрудники с подтверждённой почтой @solotrade.ru
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.matches('.*@solotrade[.]ru');
+    }
+    // Администраторы: документ config/admins с массивом emails (создаётся вручную в консоли)
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/config/admins)
+        && request.auth.token.email.lower() in get(/databases/$(database)/documents/config/admins).data.emails;
+    }
+    function own(uid) { return signedIn() && request.auth.uid == uid; }
+
+    match /config/{d} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /roster/{d} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /players/{uid} {
+      allow read: if signedIn();
+      allow create, update: if (own(uid)
+        && request.resource.data.total is number
+        && request.resource.data.total <= 400) || isAdmin();
+      allow delete: if isAdmin();
+    }
+    match /memes/{uid} {
+      allow read: if signedIn();
+      allow create, update: if own(uid) || isAdmin();
+      allow delete: if isAdmin();
+    }
+    match /likes/{uid} {
+      allow read: if signedIn();
+      allow create, update, delete: if own(uid) || isAdmin();
+    }
+    // Работы читает только автор и администратор
+    match /subs/{uid} {
+      allow read: if own(uid) || isAdmin();
+      allow create, update: if own(uid);
+      allow delete: if isAdmin();
+    }
+    // Решения о принятии работ пишет только администратор
+    match /appr/{uid} {
+      allow read: if own(uid) || isAdmin();
+      allow write: if isAdmin();
+    }
+    // Письма в IT (отправляет расширение Trigger Email)
+    match /mail/{id} {
+      allow create: if signedIn()
+        && request.resource.data.to == ['it@solotrade.ru']
+        && request.resource.data.keys().hasOnly(['to', 'replyTo', 'message'])
+        && request.resource.data.message.text.size() < 5000;
+      allow read, update, delete: if false;
+    }
+  }
+}

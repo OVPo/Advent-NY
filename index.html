@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Новогодний портал</title>
+<title>Новогодний портал Солотрейд</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Manrope:wght@400;600;800&display=swap">
 <style>
 :root{--bg:#e9e6ff;--card:#fff;--ink:#17133a;--mute:#5d5890;--pill:#ff5a7a;--mint:#2fd4a0;--vio:#6a4dff;--foil:#cfcaf5;--ok:#0e9f73;--bad:#d6264a;
@@ -60,11 +60,18 @@ nav{display:flex;gap:6px;overflow-x:auto;margin:0 0 16px;padding-bottom:4px}nav 
 .ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.ach{background:var(--bg);border-radius:16px;padding:12px;text-align:center;opacity:.45;filter:grayscale(1)}.ach.on{opacity:1;filter:none;outline:2px solid var(--mint)}.ach b{display:block;font-size:30px}.ach .m{font-size:13px;margin:2px 0}.ach small{color:var(--mute)}
 #mg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px}.cd{aspect-ratio:1;font-size:28px;border:0;border-radius:14px;background:var(--vio);color:#fff;cursor:pointer}.cd.up{background:var(--foil);color:var(--ink)}
 .toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--vio);color:#fff;padding:10px 18px;border-radius:99px;font-weight:800;z-index:20}
-</style></head><body><main>
+.ov{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}.ov[hidden]{display:none}.ov .card{background:var(--card);border-radius:24px;padding:24px;max-width:400px;width:100%}
+.cb{display:grid;grid-template-columns:auto 1fr;gap:4px 12px}.cb b{color:var(--mute);font-weight:600}
+</style></head><body><div id="auth" class="ov"><div class="card"><h2 style="font-size:22px;margin:0 0 6px">🎅 Новогодний портал</h2>
+<div id="af"><p class="m" id="am">Войдите рабочей почтой @solotrade.ru</p><input class="name" id="ae" type="email" placeholder="name@solotrade.ru" autocomplete="username"><input class="name" id="ap" type="password" placeholder="Пароль (от 6 символов)" autocomplete="current-password" style="margin-top:8px">
+<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="go" id="al">Войти</button><button class="lk" id="ar">Регистрация</button><button class="lk" id="afp">Забыл пароль</button></div></div>
+<div id="av" hidden><p>Мы отправили письмо на <b id="avm"></b>. Перейдите по ссылке в нём и вернитесь сюда.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="go" id="avc">Я подтвердил</button><button class="lk" id="avr">Отправить ещё раз</button><button class="lk" id="avo">Выйти</button></div></div>
+<div class="fb" id="ax"></div></div></div>
+<main>
 <h1>Адвент-блистер 💊❄️</h1>
 <p class="sub">13 таблеток-заданий, аркада, ачивки, рейтинг людей и отделов, мемы. Лучший получит титул и приз на корпоративе.</p>
 <div class="bar"><span id="nmw" style="flex:1 1 200px"></span><b id="sc">0</b><span id="mx" style="color:var(--mute)"></span><div class="meter"><i id="mt"></i></div></div>
-<nav id="nv"><button data-t="t-quest" class="on">💊 Квест</button><button data-t="t-game">🎮 Аркада</button><button data-t="lb">🏆 Рейтинг</button><button data-t="ach">🏅 Ачивки</button><button data-t="memes">😂 Мемы</button><button data-t="adm" id="tb-adm" hidden>⚙️ Админ</button></nav>
+<nav id="nv"><button data-t="t-quest" class="on">💊 Квест</button><button data-t="t-game">🎮 Аркада</button><button data-t="lb">🏆 Рейтинг</button><button data-t="ach">🏅 Ачивки</button><button data-t="cab">👤 Кабинет</button><button data-t="memes">😂 Мемы</button><button data-t="adm" id="tb-adm" hidden>⚙️ Админ</button></nav>
 <div class="tab on" id="t-quest"><div class="strip" id="strip"></div>
 <div id="view"></div>
 <div class="fin" id="fin"></div></div>
@@ -73,6 +80,11 @@ nav{display:flex;gap:6px;overflow-x:auto;margin:0 0 16px;padding-bottom:4px}nav 
 <section class="fin tab" id="t-game"><h2>🐍 Змейка</h2><p class="m">Собирай 💊 и не врезайся. 10 очков дают ачивку, до 15 баллов уходят в рейтинг.</p><canvas id="cv" width="300" height="300" style="max-width:100%;border-radius:14px;background:#17133a;touch-action:none"></canvas><div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="go" id="sg">Играть</button><b>Счёт: <span id="sk">0</span></b><span id="ss" class="m"></span></div><div style="display:flex;gap:8px;margin-top:8px"><button class="lk" data-d="-1,0">◀</button><button class="lk" data-d="0,-1">▲</button><button class="lk" data-d="0,1">▼</button><button class="lk" data-d="1,0">▶</button></div>
 <h2 style="margin-top:26px">🧠 Мемори</h2><p class="m">Найди 6 пар. Победа даёт +10 баллов и ачивку.</p><div id="mg"></div><p><b id="mm"></b> <button class="lk" id="mn">Заново</button></p></section>
 <section class="fin tab" id="ach"></section>
+<section class="fin tab" id="cab"><h2>👤 Личный кабинет</h2><div id="cabi"></div><button class="lk" id="cabo" style="margin-top:10px">Выйти</button>
+<h2 style="font-size:18px;margin-top:22px">✉️ Написать в IT</h2><p class="m">Вопрос по порталу, проблема с заданием или идея. Сообщение уйдёт на it@solotrade.ru.</p>
+<select class="name" id="cs"><option>Вопрос по порталу</option><option>Не работает задание или игра</option><option>Ошибка в рейтинге или баллах</option><option>Другое</option></select>
+<textarea id="ct" rows="4" placeholder="Опишите, что случилось" style="margin-top:8px"></textarea>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px"><button class="go" id="cm">Отправить</button><a class="m" href="mailto:it@solotrade.ru?subject=%D0%9F%D0%BE%D1%80%D1%82%D0%B0%D0%BB">или открыть почтовую программу</a></div><div class="fb" id="cx"></div></section>
 <section class="fin tab" id="adm"><h2>⚙️ Админка</h2><p class="m">Загрузите сотрудников: по строке «Фамилия Имя;Отдел;1;email» (1 активен, 0 нет, email по желанию). Новый список заменяет прежний. Неактивные не попадают в рейтинг и в выбор имени.</p><input class="name" id="ro" placeholder="Email организатора (куда слать задания)" style="margin-bottom:8px"><textarea id="rt" rows="6" placeholder="Иванов Иван;Продажи;1;ivanov@company.ru"></textarea><input type="file" id="rf" accept=".csv,.txt" style="display:block;margin:8px 0"><button class="go" id="ru">Загрузить список</button><div class="fb" id="rm"></div><div id="ra" style="margin-top:12px"></div><div id="rv"></div><div id="tools"></div></section>
 </main>
 <script>
@@ -142,7 +154,7 @@ var MAX=T.reduce(function(a,t){return a+t.p},0)+25;
 function open(t){return demo||new Date()>=new Date(Y,M,t.d)}
 function tot(){var g=st.g||{};return Object.keys(st.r).reduce(function(a,k){return a+st.r[k]},0)+Math.min(15,g.snake||0)+(g.mem?10:0)}
 function titleFor(s){var f=s/MAX;return f>=.9?['Фарм-гуру года','Знает всё: от Rx до холодовой цепи.']:f>=.7?['Витаминный шторм','Заряжен как B12 с утра.']:f>=.45?['Надёжный блистер','Стабильный участник команды.']:['Стартовая доза','Главное — вовремя прийти на корпоратив!']}
-function draw(){chk();achs();
+function draw(){chk();achs();cab();
 $('nm').value=st.n;$('sc').textContent=tot();$('mx').textContent='из '+MAX;$('mt').style.width=(tot()/MAX*100)+'%';
 var h='';T.forEach(function(t){var o=open(t),dn=st.r[t.id]!==undefined;
 h+='<button class="pill'+(dn?' done':'')+'" data-i="'+t.id+'" '+(o?'':'disabled')+' aria-label="День '+t.d+' декабря">'+(dn?'✓':(o?t.d:'🔒'))+'</button>'});
@@ -156,7 +168,7 @@ function dep(n){var p=(roster.people||[]).filter(function(q){return q.n==n})[0];
 function toSel(i){var a=(roster.people||[]).filter(function(p){return p.a&&p.n!=st.n});
 return a.length?'<select class="name" id="f'+i+'"><option value="">Выберите коллегу</option>'+a.map(function(p){return'<option>'+esc(p.n)+'</option>'}).join('')+'</select>':'<input class="name" id="f'+i+'" placeholder="Имя коллеги">'}
 function mailto(t,sb){var P=roster.people||[],to=P.filter(function(p){return p.n==sb.to})[0],em=(to&&to.e)||roster.org||'';
-var body='От: '+(st.n||'')+(sb.to?'\nКому: '+sb.to:'')+'\n\n'+(sb.t||[]).map(function(x){return x[0]+': '+x[1]}).join('\n')+(sb.img?'\n\nФото: '+location.origin+'/_blob/'+sb.img:'');
+var body='От: '+(st.n||'')+(sb.to?'\nКому: '+sb.to:'')+'\n\n'+(sb.t||[]).map(function(x){return x[0]+': '+x[1]}).join('\n')+(sb.img?'\n\nФото: '+sb.img:'');
 return'mailto:'+em+'?subject='+encodeURIComponent('Солотрейд · '+t.t)+'&body='+encodeURIComponent(body)}
 function aform(t,id,done){var sb=((subs[UID]||{}).s||{})[id],h='<p><b>'+t.q+'</b></p>';if(roster.org)h+='<p class="m">📧 Результат можно отправить на почту: <a href="mailto:'+esc(roster.org)+'">'+esc(roster.org)+'</a></p>';
 if(!DB||!UID)return h+'<p class="m">Отправка заданий работает на опубликованной странице, открытой из аккаунта организации.</p>';
@@ -200,9 +212,9 @@ if(ch){save();draw()}
 if(sig!==lastSig){lastSig=sig;var c=T.filter(function(x){return x.id==curTask})[0];if(c&&c.k=='a')show(curTask)}}
 function rv(){if(!(OWN||demo||ADM))return;var h='',n=0;
 Object.keys(subs).forEach(function(u){var ss=subs[u].s||{};Object.keys(ss).forEach(function(k){var x=ss[k];if(x.st!='p')return;var t=T.filter(function(q){return q.id==k})[0];if(!t)return;n++;
-h+='<div class="rvi"><b>'+esc(subs[u].name||'?')+'</b> · '+esc(t.t)+(x.to?' → '+esc(x.to):'')+(x.t||[]).map(function(f){return'<p class="m"><i>'+esc(f[0])+':</i> '+esc(f[1])+'</p>'}).join('')+(x.img?'<img src="/_blob/'+esc(x.img)+'" alt="" style="max-width:100%;max-height:220px;border-radius:12px;display:block;margin:6px 0">':'')+'<input class="name" placeholder="Комментарий, если возвращаете" style="margin:6px 0"><button class="go" data-u="'+esc(u)+'" data-t="'+k+'" data-a="ok">✓ Принять</button> <button class="lk" data-u="'+esc(u)+'" data-t="'+k+'" data-a="no">↩ Вернуть</button></div>'})});
+h+='<div class="rvi"><b>'+esc(subs[u].name||'?')+'</b> · '+esc(t.t)+(x.to?' → '+esc(x.to):'')+(x.t||[]).map(function(f){return'<p class="m"><i>'+esc(f[0])+':</i> '+esc(f[1])+'</p>'}).join('')+(x.img?'<img src="'+esc(x.img)+'" alt="" style="max-width:100%;max-height:220px;border-radius:12px;display:block;margin:6px 0">':'')+'<input class="name" placeholder="Комментарий, если возвращаете" style="margin:6px 0"><button class="go" data-u="'+esc(u)+'" data-t="'+k+'" data-a="ok">✓ Принять</button> <button class="lk" data-u="'+esc(u)+'" data-t="'+k+'" data-a="no">↩ Вернуть</button></div>'})});
 $('rv').innerHTML='<h2 style="font-size:18px;margin-top:20px">Проверка заданий ('+n+')</h2>'+(h||'<p class="m">Новых отправок нет.</p>')}
-$('rv').onclick=function(e){var b=e.target.closest('button');if(!b||!DB)return;var u=b.dataset.u,d=JSON.parse(JSON.stringify(subs[u]||{})),x=d.s&&d.s[b.dataset.t];if(!x)return;x.st=b.dataset.a;if(x.st=='no'){var c=b.closest('.rvi').querySelector('input');x.cm=c?c.value:''}DB.doc('subs/'+u).set(d).catch(function(){})};
+$('rv').onclick=function(e){var b=e.target.closest('button');if(!b||!DB)return;var u=b.dataset.u,x=subs[u]&&subs[u].s&&subs[u].s[b.dataset.t];if(!x)return;var ap=JSON.parse(JSON.stringify(apprs[u]||{m:{}}));ap.m=ap.m||{};var cm='';if(b.dataset.a=='no'){var c=b.closest('.rvi').querySelector('input');cm=c?c.value:''}ap.m[b.dataset.t]={st:b.dataset.a,cm:cm,f:x.ts};DB.doc('appr/'+u).set(ap).catch(function(){})};
 $('strip').onclick=function(e){var b=e.target.closest('.pill');if(b&&!b.disabled)show(b.dataset.i)};
 
 var ADM=location.hash==='#admin',roster={people:[]},SKS=null;try{roster=JSON.parse(localStorage.getItem('advros'))||roster}catch(e){}
@@ -283,7 +295,7 @@ Object.keys(likes).forEach(function(u){((likes[u]||{}).ids||[]).forEach(function
 all.sort(function(a,b){return(lc[b.m.id]||0)-(lc[a.m.id]||0)||b.m.t-a.m.t});
 var mine=((likes[UID]||{}).ids)||[],w=$('wall');
 if(!all.length){w.innerHTML='<p class="m">Пока ни одного мема. Будь первым!</p>';return}
-w.innerHTML=all.map(function(x,i){var id=esc(x.m.id);return'<figure>'+(i==0&&lc[x.m.id]?'<em>👑 Мем-король</em>':'')+'<img loading="lazy" src="/_blob/'+id+'" alt="'+esc(x.m.cap||'мем')+'"><figcaption>'+esc(x.m.cap||'')+'<small>'+esc(x.n||'')+'</small></figcaption><div><button class="lk" data-id="'+id+'">'+(mine.indexOf(x.m.id)>-1?'❤️':'🤍')+' '+(lc[x.m.id]||0)+'</button>'+((x.u===UID||OWN)?'<button class="lk" data-del="'+id+'" data-u="'+esc(x.u)+'" aria-label="Удалить">🗑</button>':'')+'</div></figure>'}).join('')}
+w.innerHTML=all.map(function(x,i){var id=esc(x.m.id);return'<figure>'+(i==0&&lc[x.m.id]?'<em>👑 Мем-король</em>':'')+'<img loading="lazy" src="'+id+'" alt="'+esc(x.m.cap||'мем')+'"><figcaption>'+esc(x.m.cap||'')+'<small>'+esc(x.n||'')+'</small></figcaption><div><button class="lk" data-id="'+id+'">'+(mine.indexOf(x.m.id)>-1?'❤️':'🤍')+' '+(lc[x.m.id]||0)+'</button>'+((x.u===UID||OWN)?'<button class="lk" data-del="'+id+'" data-u="'+esc(x.u)+'" aria-label="Удалить">🗑</button>':'')+'</div></figure>'}).join('')}
 $('wall').onclick=function(e){var b=e.target.closest('button');if(!b||!DB||!UID)return;
 if(b.dataset.id){var ids=(((likes[UID]||{}).ids)||[]).slice(),i=ids.indexOf(b.dataset.id);if(i>-1)ids.splice(i,1);else ids.push(b.dataset.id);DB.doc('likes/'+UID).set({ids:ids}).catch(function(){})}
 else if(b.dataset.del){var u=b.dataset.u,it=((memes[u]||{}).items||[]).filter(function(m){return m.id!==b.dataset.del});DB.doc('memes/'+u).set({name:memes[u].name,items:it}).catch(function(){})}};
@@ -303,19 +315,67 @@ $('tools').innerHTML='<button id="td">'+(demo?'🔒 Выключить режи�
 $('td').onclick=function(){demo=!demo;draw();tools();if(demo)show(1)};
 $('tr').onclick=function(){st.r={};st.p={};save();draw();$('view').innerHTML=''}}
 lb();wall();form();tools();
-(async function(){try{
-if(!window.claude)return;
-var u=await claude.use('user');if(u){UID=await u.id();OWN=await u.isOwner()}
-DB=await claude.use('db');A=await claude.use('assets');
-if(!DB||!UID){DB=null;lb();return}
+var ME='',AD=null,raw={},apprs={};
+function mergeSubs(){subs={};Object.keys(raw).forEach(function(u){var d=JSON.parse(JSON.stringify(raw[u]));Object.keys(d.s||{}).forEach(function(k){var x=d.s[k],e=((apprs[u]||{}).m||{})[k];if(e&&e.f==x.ts){x.st=e.st;x.cm=e.cm}else x.st='p'});subs[u]=d});sapply();rv();cab()}
+function cab(){var el=$('cabi');if(!el)return;if(!ME){el.innerHTML='<p class="m">Войдите, чтобы увидеть кабинет.</p>';return}
+var a=Object.keys(players||{}).map(function(k){return{id:k,t:(players[k].total||0)}}).sort(function(x,y){return y.t-x.t}),pos=0;a.forEach(function(x,i){if(x.id==UID)pos=i+1});
+var sm=(subs[UID]||{}).s||{},rows=T.filter(function(t){return t.k=='a'}).map(function(t){var x=sm[t.id];return'<li>'+esc(t.t)+': '+(x?({ok:'✅ принято',no:'↩ доработать',p:'⏳ на проверке'}[x.st]||''):'не отправлено')+'</li>'}).join('');
+el.innerHTML='<div class="cb"><b>Имя</b><span>'+esc(st.n||'выберите себя вверху страницы')+'</span><b>Почта</b><span>'+esc(ME)+'</span><b>Отдел</b><span>'+esc((dep(st.n)||'—'))+'</span><b>Баллы</b><span>'+tot()+' из '+MAX+'</span><b>Место</b><span>'+(pos?pos+' из '+a.length:'—')+'</span><b>Ачивки</b><span>'+(st.ach||[]).length+' из '+AC.length+'</span></div><p class="m" style="margin-top:12px"><b>Творческие задания</b></p><ul style="margin:4px 0;padding-left:20px">'+rows+'</ul>'}
+$('cabo').onclick=function(){if(AD)AD.logout()};
+$('cm').onclick=async function(){var t=$('ct').value.trim(),x=$('cx');if(!AD||t.length<5){x.className='fb b';x.textContent='Опишите вопрос (минимум 5 символов).';return}
+$('cm').disabled=true;x.className='fb';x.textContent='Отправляю…';
+try{await AD.mail($('cs').value,t,st.n||ME);x.className='fb g';x.textContent='Отправлено в IT. Ответ придёт на '+ME;$('ct').value=''}catch(e){x.className='fb b';x.textContent='Не получилось отправить. Нажмите «открыть почтовую программу» рядом.'}
+$('cm').disabled=false};
+window.fbReady=async function(ad){try{
+AD=ad;DB=ad.DB;A=ad.A;UID=ad.uid;ME=ad.email;
+try{if(localStorage.getItem('advuid')!=UID){st={n:'',r:{},p:{},g:{},ach:[]};localStorage.setItem('advuid',UID)}}catch(e){}
+var ad2=await DB.doc('config/admins').get().catch(function(){return null});
+OWN=!!(ad2&&ad2.exists&&(ad2.data().emails||[]).map(function(x){return String(x).toLowerCase()}).indexOf(ME.toLowerCase())>-1);
 var me=await DB.doc('players/'+UID).get();
 if(me.exists){var d=me.data();if(d.r)Object.keys(d.r).forEach(function(k){if(st.r[k]===undefined)st.r[k]=d.r[k]});if(!st.n&&d.name)st.n=d.name;if(d.g){st.g=st.g||{};if(d.g.snake>(st.g.snake||0))st.g.snake=d.g.snake;if(d.g.mem&&(!st.g.mem||d.g.mem<st.g.mem))st.g.mem=d.g.mem}st.ach=(st.ach||[]).concat((d.ach||[]).filter(function(i){return(st.ach||[]).indexOf(i)<0}));try{localStorage.setItem('adv26',JSON.stringify(st))}catch(e){}}
-draw();sync();tools();form();
-var er=function(){};
-DB.collection('players').onSnapshot(function(s){players={};s.docs.forEach(function(x){players[x.id]=x.data()});lb();achs();adm()},er);
+draw();sync();tools();form();cab();
+var er=function(e){console.warn(e)};
+DB.collection('players').onSnapshot(function(s){players={};s.docs.forEach(function(x){players[x.id]=x.data()});lb();achs();adm();cab()},er);
 DB.collection('memes').onSnapshot(function(s){memes={};s.docs.forEach(function(x){memes[x.id]=x.data()});wall();chk();achs()},er);
-DB.collection('roster').onSnapshot(function(s){roster={people:[]};s.docs.forEach(function(x){if(x.id=='list')roster=x.data()});if(roster.org&&!$('ro').value)$('ro').value=roster.org;nameUI();draw();lb();adm()},er);
-DB.collection('subs').onSnapshot(function(s){subs={};s.docs.forEach(function(x){subs[x.id]=x.data()});sapply();rv()},er);
+DB.collection('roster').onSnapshot(function(s){roster={people:[]};s.docs.forEach(function(x){if(x.id=='list')roster=x.data()});if(roster.org&&!$('ro').value)$('ro').value=roster.org;
+var mm=(roster.people||[]).filter(function(p){return(p.e||'').toLowerCase()==ME.toLowerCase()})[0];if(mm&&st.n!=mm.n){st.n=mm.n;save()}
+nameUI();if(mm&&$('nm'))$('nm').disabled=true;draw();lb();adm()},er);
 DB.collection('likes').onSnapshot(function(s){likes={};s.docs.forEach(function(x){likes[x.id]=x.data()});wall()},er);
-}catch(e){}})();
-</script></body></html>
+if(OWN){DB.collection('subs').onSnapshot(function(s){raw={};s.docs.forEach(function(x){raw[x.id]=x.data()});mergeSubs()},er);DB.collection('appr').onSnapshot(function(s){apprs={};s.docs.forEach(function(x){apprs[x.id]=x.data()});mergeSubs()},er)}
+else{DB.doc('subs/'+UID).onSnapshot(function(s){raw={};if(s.exists)raw[UID]=s.data();mergeSubs()},er);DB.doc('appr/'+UID).onSnapshot(function(s){apprs={};if(s.exists)apprs[UID]=s.data();mergeSubs()},er)}
+}catch(e){console.error(e)}};
+</script><script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,onSnapshot,collection,addDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getStorage,ref,uploadBytes,getDownloadURL} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+const CFG={apiKey:"AIzaSyCkxOsWjJws44Fu8JCDBO7o_yEtRxkz5G0",authDomain:"advent-calendar-f65f9.firebaseapp.com",projectId:"advent-calendar-f65f9",storageBucket:"advent-calendar-f65f9.firebasestorage.app",messagingSenderId:"1003393573037",appId:"1:1003393573037:web:c5ca214942a10113a5e624"};
+const DOMAIN='solotrade.ru',IT='it@solotrade.ru';
+const app=initializeApp(CFG),auth=getAuth(app),fs=getFirestore(app),sg=getStorage(app),$=i=>document.getElementById(i);
+const f=x=>Array.isArray(x)?x.map(y=>Array.isArray(y)?{_a:y.map(f)}:f(y)):(x&&typeof x=='object'?Object.fromEntries(Object.entries(x).map(([k,y])=>[k,f(y)])):x);
+const enc=v=>f(JSON.parse(JSON.stringify(v)));
+const dec=x=>Array.isArray(x)?x.map(dec):(x&&typeof x=='object'?(x._a?x._a.map(dec):Object.fromEntries(Object.entries(x).map(([k,y])=>[k,dec(y)]))):x);
+const snap=s=>({exists:s.exists(),data:()=>dec(s.data())});
+const DB={doc:p=>({get:async()=>snap(await getDoc(doc(fs,p))),set:d=>setDoc(doc(fs,p),enc(d)),onSnapshot:(fn,e)=>onSnapshot(doc(fs,p),s=>fn(snap(s)),e)}),
+collection:p=>({onSnapshot:(fn,e)=>onSnapshot(collection(fs,p),s=>fn({docs:s.docs.map(d=>({id:d.id,data:()=>dec(d.data())}))}),e)})};
+const A={upload:async file=>{const r=ref(sg,'up/'+auth.currentUser.uid+'/'+Date.now()+'_'+Math.random().toString(36).slice(2));await uploadBytes(r,file,{contentType:file.type});return{id:await getDownloadURL(r)}}};
+const mail=(subject,text,name)=>addDoc(collection(fs,'mail'),{to:[IT],replyTo:auth.currentUser.email,message:{subject:'[Портал] '+subject,text:text+'\n\n— '+name+' <'+auth.currentUser.email+'>'}});
+const say=(t,ok)=>{const x=$('ax');x.textContent=t;x.className='fb '+(ok?'g':'b')};
+const ERR={'auth/invalid-credential':'Неверная почта или пароль.','auth/invalid-email':'Проверьте адрес почты.','auth/email-already-in-use':'Эта почта уже зарегистрирована. Нажмите «Войти».','auth/weak-password':'Пароль слишком короткий (минимум 6 символов).','auth/too-many-requests':'Слишком много попыток. Подождите пару минут.','auth/network-request-failed':'Нет связи с сервером.'};
+const em=()=>$('ae').value.trim().toLowerCase(),pw=()=>$('ap').value;
+const okDomain=e=>e.endsWith('@'+DOMAIN);
+$('al').onclick=async()=>{try{say('Входим…',1);await signInWithEmailAndPassword(auth,em(),pw())}catch(e){say(ERR[e.code]||'Не получилось войти.')}};
+$('ar').onclick=async()=>{if(!okDomain(em()))return say('Регистрация только для почты @'+DOMAIN+'.');try{say('Создаём аккаунт…',1);const c=await createUserWithEmailAndPassword(auth,em(),pw());await sendEmailVerification(c.user)}catch(e){say(ERR[e.code]||'Не получилось зарегистрироваться.')}};
+$('afp').onclick=async()=>{if(!em())return say('Сначала введите почту.');try{await sendPasswordResetEmail(auth,em());say('Письмо для сброса пароля отправлено.',1)}catch(e){say(ERR[e.code]||'Не получилось отправить письмо.')}};
+$('avc').onclick=async()=>{await auth.currentUser.reload();if(auth.currentUser.emailVerified){await auth.currentUser.getIdToken(true);location.reload()}else say('Почта ещё не подтверждена. Проверьте письмо и папку «Спам».')};
+$('avr').onclick=async()=>{try{await sendEmailVerification(auth.currentUser);say('Письмо отправлено ещё раз.',1)}catch(e){say(ERR[e.code]||'Подождите минуту и повторите.')}};
+$('avo').onclick=()=>signOut(auth);
+let started=false;
+onAuthStateChanged(auth,u=>{
+ if(!u){$('auth').hidden=false;$('af').hidden=false;$('av').hidden=true;return}
+ if(!u.emailVerified){$('auth').hidden=false;$('af').hidden=true;$('av').hidden=false;$('avm').textContent=u.email;return}
+ $('auth').hidden=true;
+ if(!started){started=true;window.fbReady({DB,A,uid:u.uid,email:u.email,mail,logout:()=>signOut(auth).then(()=>location.reload())})}
+});
+</script>
+</body></html>
