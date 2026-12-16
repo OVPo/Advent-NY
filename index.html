@@ -84,7 +84,21 @@ body{background:linear-gradient(180deg,var(--sky1),var(--bg) 55%) fixed}
 .pill:nth-child(3n+2):not(:disabled):not(.done){background:radial-gradient(circle at 32% 28%,#b4d8ff,#2d7bf4 55%,#1a4fb0)}
 .pill:nth-child(3n):not(:disabled):not(.done){background:radial-gradient(circle at 32% 28%,#fff0a0,#ffc400 55%,#d99a00);color:#4a3200}
 @media(prefers-reduced-motion:reduce){.gar i,.tree,.tree .b,.star{animation:none}}
-</style></head><body><canvas id="snow" aria-hidden="true"></canvas><main>
+
+#portal-login{position:fixed;inset:0;z-index:100;background:rgba(8,20,48,.78);display:none;align-items:center;justify-content:center;padding:20px}
+#portal-login .panel{max-width:420px;width:100%;background:var(--card);color:var(--ink);border-radius:22px;padding:26px;text-align:center;box-shadow:0 15px 50px #0005}
+#portal-login button{font:800 16px Manrope,sans-serif;background:var(--vio);color:#fff;border:0;border-radius:14px;padding:13px 20px;cursor:pointer}
+#portal-login p{color:var(--mute)}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<script src="./firebase-config.js"></script>
+<script src="./firebase-adapter.js"></script>
+</head><body>
+<div id="portal-login"><div class="panel"><h2>🎄 Новогодний портал</h2><p>Войдите через корпоративный Google-аккаунт, чтобы сохранять прогресс и участвовать в общем рейтинге.</p><button id="portal-login-btn">Войти через Google</button><p id="portal-login-error"></p></div></div>
+<canvas id="snow" aria-hidden="true"></canvas><main>
 <div class="gar" id="gar" aria-hidden="true"></div>
 <header class="hero"><div><h1>Адвент-блистер 💊❄️</h1>
 <p class="sub">14 таблеток-заданий с 16 по 29 декабря, каждый день, включая выходные. Аркада, ачивки, рейтинг людей и отделов. Лучший получит титул и приз на корпоративе.</p><span class="ny" id="ny"></span></div><svg class="tree" viewBox="0 0 120 150" aria-hidden="true"><polygon points="60,18 14,70 106,70" fill="#1faa5a"/><polygon points="60,40 8,100 112,100" fill="#17934d"/><polygon points="60,66 2,132 118,132" fill="#117a3f"/><rect x="52" y="132" width="16" height="14" rx="2" fill="#8a4b1f"/><polygon class="star" points="60,2 64,12 75,12 66,19 70,30 60,23 50,30 54,19 45,12 56,12" fill="#ffdb4d"/><circle class="b" cx="48" cy="62" r="5" fill="#fc3f1d"/><circle class="b" cx="74" cy="84" r="5" fill="#ffdb4d"/><circle class="b" cx="34" cy="104" r="5" fill="#2d7bf4"/><circle class="b" cx="62" cy="108" r="5" fill="#fc3f1d"/><circle class="b" cx="90" cy="118" r="5" fill="#ffdb4d"/><circle class="b" cx="50" cy="124" r="5" fill="#2d7bf4"/><circle class="b" cx="68" cy="50" r="4" fill="#2d7bf4"/></svg></header>
@@ -165,8 +179,8 @@ GMP — это правила для...|производства лекарст�
 Какой принцип склада гласит «первым уходит то, что раньше истекает»?|FEFO|ABC|SKU|First Expired, First Out`),
 A(13,29,'Финал','Новогоднее желание','Последняя таблетка: капсула добра.','Напишите пожелание на 2027 год для компании или коллектива. Самые тёплые и смешные прочитаем на корпоративе.',[['Ваше пожелание',15]],10)];
 var ORG='viktoriya.gomzina@solotrade.ru',Y=2026,M=11,demo=false,st={n:'',r:{}};
-try{st=JSON.parse(localStorage.getItem('adv26'))||st}catch(e){}
-function save(){chk();try{localStorage.setItem('adv26',JSON.stringify(st))}catch(e){}sync()}
+
+function save(){chk();try{if(UID)localStorage.setItem('adv26_'+UID,JSON.stringify(st))}catch(e){}sync()}
 function $(i){return document.getElementById(i)}
 var MAX=T.reduce(function(a,t){return a+t.p},0)+25;
 function open(t){return demo||new Date()>=new Date(Y,M,t.d)}
@@ -186,7 +200,7 @@ function dep(n){var p=(roster.people||[]).filter(function(q){return nk(q.n)==nk(
 function toSel(i){var a=(roster.people||[]).filter(function(p){return p.a&&nk(p.n)!=nk(st.n)});
 return a.length?'<select class="name" id="f'+i+'"><option value="">Выберите коллегу</option>'+a.map(function(p){return'<option>'+esc(p.n)+'</option>'}).join('')+'</select>':'<input class="name" id="f'+i+'" placeholder="Имя коллеги">'}
 function mailto(t,sb){var em=ORG;
-var body='От: '+(st.n||'')+(sb.to?'\nКому: '+sb.to:'')+'\n\n'+(sb.t||[]).map(function(x){return x[0]+': '+x[1]}).join('\n')+(sb.img?'\n\nФото: '+location.origin+'/_blob/'+sb.img:'');
+var body='От: '+(st.n||'')+(sb.to?'\nКому: '+sb.to:'')+'\n\n'+(sb.t||[]).map(function(x){return x[0]+': '+x[1]}).join('\n')+(sb.img?'\n\nФото: '+sb.img:'');
 return'mailto:'+em+'?subject='+encodeURIComponent('Солотрейд · '+t.t)+'&body='+encodeURIComponent(body)}
 function aform(t,id,done){var sb=((subs[UID]||{}).s||{})[id],rw=((reviews[UID]||{}).s||{})[id]||{},h='<p><b>'+t.q+'</b></p>';h+='<p class="m">📧 Ответы уходят на почту организатора: <b>'+ORG+'</b></p>';
 if(!DB||!UID)return h+'<p class="m">Отправка заданий работает на опубликованной странице, открытой из аккаунта организации.</p>';
@@ -201,7 +215,7 @@ for(var i=0;i<t.f.length&&!bad;i++){var f=t.f[i];
 if(f=='to'){var v=$('f'+i).value.trim();if(!v)bad='Выберите получателя.';else if(nk(v)==nk(st.n))bad='Нельзя отправлять самому себе.';else if(dep(st.n)&&dep(v)&&dep(st.n)==dep(v))bad='Нужен коллега из другого отдела.';else o.to=v}
 else if(f=='img'){var fl=$('f'+i).files[0];if(!fl||!/^image\//.test(fl.type))bad='Загрузите картинку.';else if(fl.size>8e6)bad='Файл больше 8 МБ.';else img=fl}
 else{var w=$('f'+i).value.trim();if(w.length<f[1])bad='«'+f[0]+'»: минимум '+f[1]+' символов.';else if(/вылеч|излеч|гаранти|100 ?%/i.test(w))bad='Без обещаний «вылечит» и гарантий, пожалуйста.';else(o.t=o.t||[]).push([f[0],w])}}
-if(!bad&&!st.n)bad='Имя не определилось из профиля. Откройте страницу из аккаунта Claude.';
+if(!bad&&!st.n)bad='Имя не определилось из профиля. Войдите через корпоративный Google-аккаунт.';
 if(bad){m.textContent=bad;m.className='fb b';return}
 b.disabled=true;m.className='fb';m.textContent='Отправляю…';
 try{if(img){if(!A)throw 0;var r=await A.upload(img);o.img=r.id}
@@ -231,7 +245,7 @@ if(sig!==lastSig){lastSig=sig;var c=T.filter(function(x){return x.id==curTask})[
 async function rv(){if(!(OWN||demo||ADM))return;var h='',n=0,ids=Object.keys(subs),ps={};
 try{if(U&&ids.length)ps=await U.profiles(ids)}catch(e){}
 ids.forEach(function(u){var ss=subs[u].s||{},rr=(reviews[u]||{}).s||{};Object.keys(ss).forEach(function(k){var x=ss[k],r=rr[k]||{};if(r.st&&(r.ts||0)>=x.ts)return;var t=T.filter(function(q){return q.id==k})[0];if(!t)return;n++;
-h+='<div class="rvi"><b>'+esc((ps[u]&&ps[u].name)||'Участник')+'</b> · '+esc(t.t)+(x.to?' → '+esc(x.to):'')+(x.t||[]).map(function(f){return'<p class="m"><i>'+esc(f[0])+':</i> '+esc(f[1])+'</p>'}).join('')+(x.img?'<img src="/_blob/'+esc(x.img)+'" alt="" style="max-width:100%;max-height:220px;border-radius:12px;display:block;margin:6px 0">':'')+'<input class="name" placeholder="Комментарий, если возвращаете" style="margin:6px 0"><button class="go" data-u="'+esc(u)+'" data-t="'+k+'" data-a="ok">✓ Принять</button> <button class="lk" data-u="'+esc(u)+'" data-t="'+k+'" data-a="no">↩ Вернуть</button></div>'})});
+h+='<div class="rvi"><b>'+esc((ps[u]&&ps[u].name)||'Участник')+'</b> · '+esc(t.t)+(x.to?' → '+esc(x.to):'')+(x.t||[]).map(function(f){return'<p class="m"><i>'+esc(f[0])+':</i> '+esc(f[1])+'</p>'}).join('')+(x.img?'<img src="'+esc(x.img)+'" alt="" style="max-width:100%;max-height:220px;border-radius:12px;display:block;margin:6px 0">':'')+'<input class="name" placeholder="Комментарий, если возвращаете" style="margin:6px 0"><button class="go" data-u="'+esc(u)+'" data-t="'+k+'" data-a="ok">✓ Принять</button> <button class="lk" data-u="'+esc(u)+'" data-t="'+k+'" data-a="no">↩ Вернуть</button></div>'})});
 $('rv').innerHTML='<h2 style="font-size:18px;margin-top:20px">Проверка заданий ('+n+')</h2>'+(h||'<p class="m">Новых отправок нет.</p>')}
 $('rv').onclick=function(e){var b=e.target.closest('button');if(!b||!DB)return;var u=b.dataset.u,d=JSON.parse(JSON.stringify(reviews[u]||{}));d.s=d.s||{};var c=b.closest('.rvi').querySelector('input');d.s[b.dataset.t]={st:b.dataset.a,cm:b.dataset.a=='no'&&c?c.value:'',ts:Date.now()};DB.doc('reviews/'+u).set(d).catch(function(){$('rm').textContent='Нет прав записи: проверять задания может Редактор или владелец.'})};
 $('strip').onclick=function(e){var b=e.target.closest('.pill');if(b&&!b.disabled)show(b.dataset.i)};
@@ -301,7 +315,7 @@ var ids=Object.keys(players||{});
 try{if(U&&ids.length){var ps=await U.profiles(ids);ids.forEach(function(i){NAMES[i]=(ps[i]&&ps[i].name)||''})}}catch(e){}
 var a=ids.map(function(k){var p=players[k];return{id:k,name:NAMES[k]||'Участник',total:p.total||0,n:p.n||0,ach:p.ach||[]}}).filter(function(p){var k=nk(p.name);return!(k in am)||am[k]}).sort(function(x,y){return y.total-x.total||y.n-x.n});LB=a;
 var h='<h2>🏆 Рейтинг</h2>';
-if(!DB)h+='<p class="m">Рейтинг берётся из базы данных этой страницы и доступен после входа в аккаунт Claude. Откройте страницу по ссылке из аккаунта организации.</p>';
+if(!DB)h+='<p class="m">Рейтинг берётся из общей базы данных и доступен после входа через корпоративный Google-аккаунт.</p>';
 else if(LBERR)h+='<p class="m">Не удалось прочитать рейтинг из базы. Обновите страницу.</p>';
 else if(!a.length)h+='<p class="m">Пока пусто. Реши первое задание и стань лидером!</p>';
 else h+='<ol class="lb">'+a.slice(0,30).map(function(p,i){return'<li'+(p.id===UID?' class="me"':'')+'><span>'+(['🥇','🥈','🥉'][i]||(i+1))+'</span><b>'+esc(p.name)+' <small>🏅'+p.ach.length+'</small></b><i>'+p.total+'</i></li>'}).join('')+'</ol>';
@@ -312,17 +326,17 @@ function tools(){var isA=OWN||ADM||demo;$('tb-adm').hidden=!isA;if(!isA)return;a
 $('tools').innerHTML='<button id="td">'+(demo?'🔒 Выключить режим проверки':'🔓 Режим проверки: открыть все дни')+'</button><button id="tr">Сбросить мои баллы</button><button id="tc">⬇️ Скачать рейтинг (CSV)</button>';
 $('td').onclick=function(){demo=!demo;draw();tools();if(demo)show(1)};
 $('tr').onclick=function(){st.r={};st.p={};save();draw();$('view').innerHTML=''};
-$('tc').onclick=async function(){var D=null;try{D=await claude.use('downloads')}catch(e){}if(!D){$('rm').textContent='Скачивание недоступно в этом окне.';return}
+$('tc').onclick=async function(){var D=null;try{D=await portalApi.use('downloads')}catch(e){}if(!D){$('rm').textContent='Скачивание недоступно в этом окне.';return}
 var dm={};(roster.people||[]).forEach(function(p){dm[nk(p.n)]=p.d});var rows=[['Место','Участник','Баллы','Заданий','Ачивок','Отдел']];LB.forEach(function(p,i){rows.push([i+1,p.name,p.total,p.n,p.ach.length,dm[nk(p.name)]||''])});
 var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return'"'+String(c).replace(/"/g,'""')+'"'}).join(';')}).join('\r\n');try{await D.save({filename:'rating.csv',data:csv})}catch(e){}}}
 lb();tools();
 (async function(){try{
-if(!window.claude){nameUI();return}
-U=await claude.use('user');
-if(U){var me=await U.me();UID=me.id;OWN=!!me.isOwner;ADM=!!me.canEdit;st.n=me.name||'';AV=me.avatarUrl||''}
+if(!window.portalApi){nameUI();return}
+U=await portalApi.use('user');
+if(U){var me=await U.me();if(me){UID=me.id;OWN=!!me.isOwner;ADM=!!me.canEdit;st.n=me.name||'';AV=me.avatarUrl||'';try{st=Object.assign({n:me.name||'',r:{}},JSON.parse(localStorage.getItem('adv26_'+UID)||'{}'));st.n=me.name||st.n||'';st.r=st.r||{}}catch(e){}}}
 nameUI();draw();tools();
-DB=await claude.use('db');A=await claude.use('assets');
-if(!DB||!UID){DB=null;lb();return}
+DB=await portalApi.use('db');A=await portalApi.use('assets');
+if(!DB||!UID){DB=null;lb();$('portal-login').style.display='flex';$('portal-login-btn').onclick=async function(){var b=this;b.disabled=true;$('portal-login-error').textContent='Открываем окно входа…';try{await window.portalSignIn();location.reload()}catch(e){$('portal-login-error').textContent='Не удалось войти: '+(e.message||e);b.disabled=false}};return}
 try{if(U&&(await U.can('data.write'))===false){SAVE='ro';saveUI()}}catch(e){}
 var ch=0;
 try{var s0=await DB.doc('players/'+UID).get();if(s0.exists){var d=s0.data();
@@ -330,7 +344,7 @@ if(d.r)Object.keys(d.r).forEach(function(k){if(st.r[k]===undefined){st.r[k]=d.r[
 st.p=st.p||{};if(d.p)Object.keys(d.p).forEach(function(k){if(st.r[k]===undefined&&(!st.p[k]||st.p[k].length<d.p[k].length)){st.p[k]=d.p[k];ch=1}});
 if(d.g){st.g=st.g||{};if(d.g.snake>(st.g.snake||0))st.g.snake=d.g.snake;if(d.g.mem&&(!st.g.mem||d.g.mem<st.g.mem))st.g.mem=d.g.mem}
 st.ach=(st.ach||[]).concat((d.ach||[]).filter(function(i){return(st.ach||[]).indexOf(i)<0}));
-try{localStorage.setItem('adv26',JSON.stringify(st))}catch(e){}}}catch(e){SAVE='err';saveUI()}
+try{if(UID)localStorage.setItem('adv26_'+UID,JSON.stringify(st))}catch(e){}}}catch(e){SAVE='err';saveUI()}
 draw();sync();tools();
 if(ch&&!demo){var nx=T.filter(function(t){return open(t)&&st.r[t.id]===undefined})[0];if(nx)show(nx.id)}
 var er=function(){};
