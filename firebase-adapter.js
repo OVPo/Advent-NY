@@ -1,5 +1,5 @@
 /* Firebase adapter for the existing portal application.
- * Uses Firebase Auth, Cloud Firestore and Cloud Storage.
+ * Uses Firebase Auth (email-link), Cloud Firestore and Cloud Storage.
  */
 (function () {
   'use strict';
@@ -16,21 +16,63 @@
 
   if (!firebase.apps.length) firebase.initializeApp(cfg);
   var auth = firebase.auth();
-  var authReady = new Promise(function (resolve) { var off = auth.onAuthStateChanged(function (user) { off(); resolve(user); }); });
+  var authReady = new Promise(function (resolve) {
+    var off = auth.onAuthStateChanged(function (user) { off(); resolve(user); });
+  });
   var firestore = firebase.firestore();
   var storage = firebase.storage();
-  var googleProvider = new firebase.auth.GoogleAuthProvider();
-  googleProvider.setCustomParameters({ prompt: 'select_account' });
 
+  /* Единая проверка корпоративного домена (клиент + правила) */
+  function isCorporateEmail(email) {
+    var domain = String(cfg.allowedEmailDomain || 'solotrade.ru').toLowerCase().trim();
+    return !!email && String(email).trim().toLowerCase().endsWith('@' + domain);
+  }
   function isAllowed(user) {
-    var domain = String(cfg.allowedEmailDomain || '').toLowerCase().trim();
-    if (!domain) return true;
-    return !!(user && user.email && user.email.toLowerCase().endsWith('@' + domain));
+    return !!(user && user.email && isCorporateEmail(user.email));
+  }
+  function isVerifiedAllowed(user) {
+    return isAllowed(user) && user.emailVerified === true;
   }
   function isAdmin(user) {
     var admins = (cfg.adminEmails || []).map(function (x) { return String(x).toLowerCase(); });
     return !!(user && user.email && admins.indexOf(user.email.toLowerCase()) >= 0);
   }
+
+  /* Отправка письма со ссылкой для входа */
+  window.portalSendSignInLink = async function (email) {
+    var trimmed = String(email || '').trim().toLowerCase();
+    if (!isCorporateEmail(trimmed)) {
+      throw new Error('Вход разрешён только с адреса @' + (cfg.allowedEmailDomain || 'solotrade.ru'));
+    }
+    var actionCodeSettings = {
+      url: window.location.origin + window.location.pathname + '?signIn=1',
+      handleCodeInApp: true
+    };
+    await auth.sendSignInLinkToEmail(trimmed, actionCodeSettings);
+    window.localStorage.setItem('portalEmailForSignIn', trimmed);
+  };
+
+  /* Завершение входа при возврате по ссылке */
+  window.portalCompleteSignIn = async function () {
+    if (!auth.isSignInWithEmailLink(window.location.href)) return null;
+    var email = window.localStorage.getItem('portalEmailForSignIn');
+    if (!email) email = window.prompt('Подтвердите ваш корпоративный email');
+    if (!isCorporateEmail(email)) {
+      throw new Error('Вход разрешён только с адреса @' + (cfg.allowedEmailDomain || 'solotrade.ru'));
+    }
+    var result = await auth.signInWithEmailLink(email, window.location.href);
+    window.localStorage.removeItem('portalEmailForSignIn');
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+    // Дожидаемся, пока currentUser обновится после signInWithEmailLink
+    await new Promise(function (r) {
+      if (auth.currentUser) return r();
+      var off = auth.onAuthStateChanged(function () { off(); r(); });
+    });
+    return result.user;
+  };
+
   function wrapDoc(path) {
     var ref = firestore.doc(path);
     return {
@@ -49,9 +91,9 @@
       await authReady;
       var user = auth.currentUser;
       if (!user) return null;
-      if (!isAllowed(user)) {
+      if (!isVerifiedAllowed(user)) {
         await auth.signOut();
-        throw new Error('Вход разрешён только с корпоративного адреса @' + cfg.allowedEmailDomain);
+        throw new Error('Вход разрешён только с подтверждённого адреса @' + (cfg.allowedEmailDomain || 'solotrade.ru'));
       }
       var profile = {
         uid: user.uid,
@@ -71,7 +113,7 @@
       };
     },
     can: async function (permission) {
-      if (permission === 'data.write') return !!auth.currentUser && isAllowed(auth.currentUser);
+      if (permission === 'data.write') return !!auth.currentUser && isVerifiedAllowed(auth.currentUser);
       return false;
     },
     profiles: async function (ids) {
@@ -88,6 +130,9 @@
     upload: async function (file) {
       var user = auth.currentUser;
       if (!user) throw new Error('Сначала войдите в портал.');
+      if (!isVerifiedAllowed(user)) {
+        throw new Error('Вход разрешён только с подтверждённого адреса @' + (cfg.allowedEmailDomain || 'solotrade.ru'));
+      }
       var safeName = String(file.name || 'image').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-80);
       var path = 'submissions/' + user.uid + '/' + Date.now() + '_' + safeName;
       var ref = storage.ref(path);
@@ -96,14 +141,6 @@
     }
   };
 
-  window.portalSignIn = async function () {
-    var result = await auth.signInWithPopup(googleProvider);
-    if (!isAllowed(result.user)) {
-      await auth.signOut();
-      throw new Error('Используйте корпоративный адрес @' + cfg.allowedEmailDomain);
-    }
-    return result.user;
-  };
   window.portalSignOut = function () { return auth.signOut(); };
   window.portalApi = {
     use: async function (service) {

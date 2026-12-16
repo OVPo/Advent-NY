@@ -1,29 +1,46 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function isAdmin() {
+
+    // --- Базовые проверки ---
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Корпоративный пользователь: домен @solotrade.ru + подтверждённый email
+    function isCorporateUser() {
       return signedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email.matches('.*@solotrade\\.ru$')
+        && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isCorporateUser()
         && request.auth.token.email in ['olga.degtyareva@solotrade.ru'];
     }
-    function owns(uid) { return signedIn() && request.auth.uid == uid; }
+
+    function owns(uid) {
+      return isCorporateUser() && request.auth.uid == uid;
+    }
 
     // Public-to-signed-in leaderboard: each participant writes only their own record.
     match /players/{uid} {
-      allow read: if signedIn();
+      allow read: if isCorporateUser();
       allow create, update: if owns(uid);
       allow delete: if owns(uid) || isAdmin();
     }
 
     // Profile names and avatars are available to signed-in portal users.
     match /profiles/{uid} {
-      allow read: if signedIn();
+      allow read: if isCorporateUser();
       allow create, update: if owns(uid);
       allow delete: if owns(uid) || isAdmin();
     }
 
     match /roster/{docId} {
-      allow read: if signedIn();
+      allow read: if isCorporateUser();
       allow write: if isAdmin();
     }
 

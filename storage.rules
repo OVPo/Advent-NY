@@ -1,18 +1,43 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    function signedIn() { return request.auth != null; }
-    function isAdmin() {
+
+    // Базовые проверки: авторизован, корпоративный домен, email подтверждён
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isCorporateUser() {
       return signedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email.matches('.*@solotrade\\.ru$')
+        && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isCorporateUser()
         && request.auth.token.email in ['olga.degtyareva@solotrade.ru'];
     }
+
     match /submissions/{uid}/{fileName} {
-      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow create, update: if signedIn()
+      // Чтение: владелец или админ (оба — корпоративные пользователи)
+      allow read: if isCorporateUser()
+        && (request.auth.uid == uid || isAdmin());
+
+      // Создание/обновление: только в свою папку, лимит 8 МБ, только изображения
+      allow create, update: if isCorporateUser()
         && request.auth.uid == uid
         && request.resource.size < 8 * 1024 * 1024
         && request.resource.contentType.matches('image/.*');
-      allow delete: if signedIn() && (request.auth.uid == uid || isAdmin());
+
+      // Удаление: владелец или админ
+      allow delete: if isCorporateUser()
+        && (request.auth.uid == uid || isAdmin());
+    }
+
+    // Всё остальное закрыто по умолчанию
+    match /{allPaths=**} {
+      allow read, write: if false;
     }
   }
 }
