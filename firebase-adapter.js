@@ -1,5 +1,5 @@
 /* Firebase adapter for the existing portal application.
- * Uses Firebase Auth (email-link), Cloud Firestore and Cloud Storage.
+ * Sign-in is email link only: name@solotrade.ru → letter → open link, already signed in.
  */
 (function () {
   'use strict';
@@ -11,20 +11,20 @@
   if (missing.length) {
     console.error('Firebase config is incomplete. Missing:', missing.join(', '));
     window.portalApi = null;
+    window.portalAuthReady = Promise.resolve(null);
     return;
   }
 
   if (!firebase.apps.length) firebase.initializeApp(cfg);
   var auth = firebase.auth();
-  var authReady = new Promise(function (resolve) {
-    var off = auth.onAuthStateChanged(function (user) { off(); resolve(user); });
-  });
+  auth.languageCode = 'ru';
+  try { auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (e) {}
   var firestore = firebase.firestore();
   var storage = firebase.storage();
+  var domain = String(cfg.allowedEmailDomain || 'solotrade.ru').toLowerCase().trim();
 
-  /* Единая проверка корпоративного домена (клиент + правила) */
   function isCorporateEmail(email) {
-    var domain = String(cfg.allowedEmailDomain || 'solotrade.ru').toLowerCase().trim();
+    if (!domain) return !!email;
     return !!email && String(email).trim().toLowerCase().endsWith('@' + domain);
   }
   function isAllowed(user) {
@@ -33,52 +33,107 @@
   function isVerifiedAllowed(user) {
     return isAllowed(user) && user.emailVerified === true;
   }
-  function isAdmin(user) {
-    var admins = (cfg.adminEmails || []).map(function (x) { return String(x).toLowerCase(); });
-    return !!(user && user.email && admins.indexOf(user.email.toLowerCase()) >= 0);
+  function adminList() {
+    var list = ['olga.degtyareva@solotrade.ru'].concat(cfg.adminEmails || []);
+    var seen = {};
+    return list.map(function (x) { return String(x || '').trim().toLowerCase(); }).filter(function (x) {
+      if (!x || seen[x]) return false;
+      seen[x] = true;
+      return true;
+    });
   }
-
-  /* Отправка письма со ссылкой для входа */
-  window.portalSendSignInLink = async function (email) {
-    var trimmed = String(email || '').trim().toLowerCase();
-    if (!isCorporateEmail(trimmed)) {
-      throw new Error('Вход разрешён только с адреса @' + (cfg.allowedEmailDomain || 'solotrade.ru'));
-    }
-    var actionCodeSettings = {
-      url: window.location.origin + window.location.pathname + '?signIn=1',
-      handleCodeInApp: true
-    };
-    await auth.sendSignInLinkToEmail(trimmed, actionCodeSettings);
-    window.localStorage.setItem('portalEmailForSignIn', trimmed);
-  };
-
-  /* Завершение входа при возврате по ссылке */
-  window.portalCompleteSignIn = async function () {
-    if (!auth.isSignInWithEmailLink(window.location.href)) return null;
-    var email = window.localStorage.getItem('portalEmailForSignIn');
-    if (!email) email = window.prompt('Подтвердите ваш корпоративный email');
-    if (!isCorporateEmail(email)) {
-      throw new Error('Вход разрешён только с адреса @' + (cfg.allowedEmailDomain || 'solotrade.ru'));
-    }
-    var result = await auth.signInWithEmailLink(email, window.location.href);
-    window.localStorage.removeItem('portalEmailForSignIn');
+  function isAdmin(user) {
+    return !!(user && user.email && adminList().indexOf(String(user.email).toLowerCase()) >= 0);
+  }
+  function authError(e) {
+    var code = e && e.code || '';
+    if (code === 'auth/unauthorized-domain') return new Error('Этот домен не добавлен в Firebase Authentication → Authorized domains.');
+    if (code === 'auth/operation-not-allowed') return new Error('В Firebase включите вход по email-ссылке: Authentication → Sign-in method → Email/Password → Email link.');
+    if (code === 'auth/invalid-action-code' || code === 'auth/expired-action-code') return new Error('Ссылка для входа устарела. Запросите новую.');
+    if (code === 'auth/invalid-email') return new Error('Введите адрес вида имя@' + domain + '.');
+    return new Error((e && e.message) || 'Не удалось войти.');
+  }
+  function emailFromLocation() {
+    var params;
+    try { params = new URLSearchParams(window.location.search); } catch (e) { return ''; }
+    var direct = String(params.get('email') || '').trim().toLowerCase();
+    if (isCorporateEmail(direct)) return direct;
+    var cont = params.get('continueUrl') || '';
+    if (!cont) return '';
+    try {
+      var inner = new URL(cont);
+      var nested = String(inner.searchParams.get('email') || '').trim().toLowerCase();
+      if (isCorporateEmail(nested)) return nested;
+    } catch (e) {}
+    return '';
+  }
+  function signInEmail() {
+    var stored = '';
+    try { stored = String(window.localStorage.getItem('portalEmailForSignIn') || '').trim().toLowerCase(); } catch (e) {}
+    if (isCorporateEmail(stored)) return stored;
+    return emailFromLocation();
+  }
+  function clearSignInUrl() {
     if (window.history && window.history.replaceState) {
       window.history.replaceState({}, document.title, window.location.pathname);
     }
-    // Дожидаемся, пока currentUser обновится после signInWithEmailLink
-    await new Promise(function (r) {
-      if (auth.currentUser) return r();
-      var off = auth.onAuthStateChanged(function () { off(); r(); });
-    });
+  }
+  async function rejectIfForeign(user) {
+    if (user && !isAllowed(user)) {
+      await auth.signOut();
+      throw new Error('Вход разрешён только с адреса @' + domain);
+    }
+    return user;
+  }
+
+  window.portalSendSignInLink = async function (email) {
+    var trimmed = String(email || '').trim().toLowerCase();
+    if (!isCorporateEmail(trimmed) || trimmed.indexOf('@') !== trimmed.lastIndexOf('@')) {
+      throw new Error('Введите адрес вида имя@' + domain + '.');
+    }
+    var continueUrl = window.location.origin + window.location.pathname + '?signIn=1&email=' + encodeURIComponent(trimmed);
+    await auth.sendSignInLinkToEmail(trimmed, { url: continueUrl, handleCodeInApp: true });
+    try { window.localStorage.setItem('portalEmailForSignIn', trimmed); } catch (e) {}
+  };
+
+  window.portalCompleteSignIn = async function () {
+    if (!auth.isSignInWithEmailLink(window.location.href)) return null;
+    var email = signInEmail();
+    if (!email) email = window.prompt('Подтвердите ваш адрес @' + domain);
+    email = String(email || '').trim().toLowerCase();
+    if (!isCorporateEmail(email)) {
+      throw new Error('Вход разрешён только с адреса @' + domain);
+    }
+    var result = await auth.signInWithEmailLink(email, window.location.href);
+    try { window.localStorage.removeItem('portalEmailForSignIn'); } catch (e) {}
+    clearSignInUrl();
+    await rejectIfForeign(result.user);
     return result.user;
   };
+
+  window.portalAuthError = null;
+  window.portalSigningIn = auth.isSignInWithEmailLink(window.location.href);
+  var authReady = (async function () {
+    if (window.portalSigningIn) {
+      try { await window.portalCompleteSignIn(); }
+      catch (e) {
+        if (!auth.currentUser) window.portalAuthError = authError(e);
+        else clearSignInUrl();
+      }
+    }
+    return new Promise(function (resolve) {
+      var off = auth.onAuthStateChanged(function (user) { off(); resolve(user || null); });
+    });
+  })();
+  window.portalAuthReady = authReady;
 
   function wrapDoc(path) {
     var ref = firestore.doc(path);
     return {
       get: function () { return ref.get(); },
       set: function (data, options) { return ref.set(data, options || {}); },
-      delete: function () { return ref.delete(); }
+      delete: function () { return ref.delete(); },
+      onSnapshot: function (ok, err) { return ref.onSnapshot(ok, err); }
     };
   }
   var DB = {
@@ -93,7 +148,7 @@
       if (!user) return null;
       if (!isVerifiedAllowed(user)) {
         await auth.signOut();
-        throw new Error('Вход разрешён только с подтверждённого адреса @' + (cfg.allowedEmailDomain || 'solotrade.ru'));
+        throw new Error('Вход разрешён только с подтверждённого адреса @' + domain);
       }
       var profile = {
         uid: user.uid,
@@ -102,14 +157,19 @@
         avatarUrl: user.photoURL || '',
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       };
-      await firestore.collection('profiles').doc(user.uid).set(profile, { merge: true });
+      try {
+        await firestore.collection('profiles').doc(user.uid).set(profile, { merge: true });
+      } catch (e) {
+        console.warn('Не удалось записать профиль', e);
+      }
+      var admin = isAdmin(user);
       return {
         id: user.uid,
         name: profile.name,
         email: profile.email,
         avatarUrl: profile.avatarUrl,
-        isOwner: isAdmin(user),
-        canEdit: isAdmin(user)
+        isOwner: admin,
+        canEdit: admin
       };
     },
     can: async function (permission) {
@@ -118,9 +178,11 @@
     },
     profiles: async function (ids) {
       var result = {};
-      await Promise.all(ids.map(async function (id) {
-        var snap = await firestore.collection('profiles').doc(id).get();
-        if (snap.exists) result[id] = snap.data();
+      await Promise.all((ids || []).map(async function (id) {
+        try {
+          var snap = await firestore.collection('profiles').doc(id).get();
+          if (snap.exists) result[id] = snap.data();
+        } catch (e) {}
       }));
       return result;
     }
@@ -131,12 +193,12 @@
       var user = auth.currentUser;
       if (!user) throw new Error('Сначала войдите в портал.');
       if (!isVerifiedAllowed(user)) {
-        throw new Error('Вход разрешён только с подтверждённого адреса @' + (cfg.allowedEmailDomain || 'solotrade.ru'));
+        throw new Error('Вход разрешён только с подтверждённого адреса @' + domain);
       }
       var safeName = String(file.name || 'image').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-80);
       var path = 'submissions/' + user.uid + '/' + Date.now() + '_' + safeName;
       var ref = storage.ref(path);
-      var snapshot = await ref.put(file, { contentType: file.type });
+      var snapshot = await ref.put(file, { contentType: file.type || 'image/jpeg' });
       return { id: await snapshot.ref.getDownloadURL(), path: path };
     }
   };

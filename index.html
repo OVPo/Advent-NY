@@ -85,10 +85,11 @@ body{background:linear-gradient(180deg,var(--sky1),var(--bg) 55%) fixed}
 .pill:nth-child(3n):not(:disabled):not(.done){background:radial-gradient(circle at 32% 28%,#fff0a0,#ffc400 55%,#d99a00);color:#4a3200}
 @media(prefers-reduced-motion:reduce){.gar i,.tree,.tree .b,.star{animation:none}}
 
-#portal-login{position:fixed;inset:0;z-index:100;background:rgba(8,20,48,.78);display:none;align-items:center;justify-content:center;padding:20px}
+#portal-login{position:fixed;inset:0;z-index:100;background:rgba(8,20,48,.78);display:flex;align-items:center;justify-content:center;padding:20px}
 #portal-login .panel{max-width:420px;width:100%;background:var(--card);color:var(--ink);border-radius:22px;padding:26px;text-align:center;box-shadow:0 15px 50px #0005}
-#portal-login button{font:800 16px Manrope,sans-serif;background:var(--vio);color:#fff;border:0;border-radius:14px;padding:13px 20px;cursor:pointer}
+#portal-login button{font:800 16px Manrope,sans-serif;background:var(--vio);color:#fff;border:0;border-radius:14px;padding:13px 20px;cursor:pointer;width:100%}
 #portal-login p{color:var(--mute)}
+#portal-login input{width:100%;margin:10px 0}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -97,7 +98,7 @@ body{background:linear-gradient(180deg,var(--sky1),var(--bg) 55%) fixed}
 <script src="./firebase-config.js"></script>
 <script src="./firebase-adapter.js"></script>
 </head><body>
-<div id="portal-login"><div class="panel"><h2>🎄 Новогодний портал</h2><p>Войдите через корпоративный Google-аккаунт, чтобы сохранять прогресс и участвовать в общем рейтинге.</p><button id="portal-login-btn">Войти через Google</button><p id="portal-login-error"></p></div></div>
+<div id="portal-login"><div class="panel"><h2>🎄 Новогодний портал</h2><p>Введите рабочую почту <b>имя@solotrade.ru</b>. На неё придёт письмо со ссылкой: откройте её — и вы сразу окажетесь в портале.</p><form id="portal-email-form"><input id="portal-email" class="name" type="email" inputmode="email" autocomplete="email" placeholder="имя@solotrade.ru" required><button id="portal-email-btn" type="submit">Получить ссылку для входа</button></form><p id="portal-login-error"></p></div></div>
 <canvas id="snow" aria-hidden="true"></canvas><main>
 <div class="gar" id="gar" aria-hidden="true"></div>
 <header class="hero"><div><h1>Адвент-блистер 💊❄️</h1>
@@ -180,10 +181,11 @@ GMP — это правила для...|производства лекарст�
 A(13,29,'Финал','Новогоднее желание','Последняя таблетка: капсула добра.','Напишите пожелание на 2027 год для компании или коллектива. Самые тёплые и смешные прочитаем на корпоративе.',[['Ваше пожелание',15]],10)];
 var ORG='viktoriya.gomzina@solotrade.ru',Y=2026,M=11,demo=false,st={n:'',r:{}};
 
-function save(){chk();try{if(UID)localStorage.setItem('adv26_'+UID,JSON.stringify(st))}catch(e){}sync()}
+function save(){chk();try{if(UID)localStorage.setItem('adv26_'+UID,JSON.stringify(st))}catch(e){}if(cloudReady)sync()}
 function $(i){return document.getElementById(i)}
 var MAX=T.reduce(function(a,t){return a+t.p},0)+25;
 function open(t){return demo||new Date()>=new Date(Y,M,t.d)}
+var ADMIN_EMAIL='olga.degtyareva@solotrade.ru';
 function tot(){var g=st.g||{};return Object.keys(st.r).reduce(function(a,k){return a+st.r[k]},0)+Math.min(15,g.snake||0)+(g.mem?10:0)}
 function titleFor(s){var f=s/MAX;return f>=.9?['Фарм-гуру года','Знает всё: от Rx до холодовой цепи.']:f>=.7?['Витаминный шторм','Заряжен как B12 с утра.']:f>=.45?['Надёжный блистер','Стабильный участник команды.']:['Стартовая доза','Главное — вовремя прийти на корпоратив!']}
 function draw(){chk();achs();
@@ -215,7 +217,7 @@ for(var i=0;i<t.f.length&&!bad;i++){var f=t.f[i];
 if(f=='to'){var v=$('f'+i).value.trim();if(!v)bad='Выберите получателя.';else if(nk(v)==nk(st.n))bad='Нельзя отправлять самому себе.';else if(dep(st.n)&&dep(v)&&dep(st.n)==dep(v))bad='Нужен коллега из другого отдела.';else o.to=v}
 else if(f=='img'){var fl=$('f'+i).files[0];if(!fl||!/^image\//.test(fl.type))bad='Загрузите картинку.';else if(fl.size>8e6)bad='Файл больше 8 МБ.';else img=fl}
 else{var w=$('f'+i).value.trim();if(w.length<f[1])bad='«'+f[0]+'»: минимум '+f[1]+' символов.';else if(/вылеч|излеч|гаранти|100 ?%/i.test(w))bad='Без обещаний «вылечит» и гарантий, пожалуйста.';else(o.t=o.t||[]).push([f[0],w])}}
-if(!bad&&!st.n)bad='Имя не определилось из профиля. Войдите через корпоративный Google-аккаунт.';
+if(!bad&&!st.n)bad='Имя не определилось из профиля. Войдите по ссылке из письма на адрес @solotrade.ru.';
 if(bad){m.textContent=bad;m.className='fb b';return}
 b.disabled=true;m.className='fb';m.textContent='Отправляю…';
 try{if(img){if(!A)throw 0;var r=await A.upload(img);o.img=r.id}
@@ -269,7 +271,7 @@ h+='<div class="ach'+(on?' on':'')+'"><b>'+a[1]+'</b><strong>'+a[2]+'</strong><d
 $('ach').innerHTML=h+'</div>'}
 function tab(id){document.querySelectorAll('.tab').forEach(function(e){e.classList.toggle('on',e.id==id)});document.querySelectorAll('#nv button').forEach(function(b){b.classList.toggle('on',b.dataset.t==id)});if(id!='t-game'&&SKS)SKS()}
 $('nv').onclick=function(e){var b=e.target.closest('button');if(b)tab(b.dataset.t)};
-function nameUI(){var w=$('nmw');w.innerHTML=(AV?'<img src="'+esc(AV)+'" alt="" width="36" height="36" style="border-radius:50%;vertical-align:middle;margin-right:8px">':'')+'<b style="font-family:Unbounded,sans-serif;font-size:16px">'+esc(st.n||'Участник')+'</b>'}
+function nameUI(){var w=$('nmw');w.innerHTML=(AV?'<img src="'+esc(AV)+'" alt="" width="36" height="36" style="border-radius:50%;vertical-align:middle;margin-right:8px">':'')+'<b style="font-family:Unbounded,sans-serif;font-size:16px">'+esc(st.n||'Участник')+'</b>'+((OWN||ADM)?' <span class="tag">админ</span>':'')}
 function adm(){if(!(OWN||demo||ADM))return;var P=roster.people||[],ac=P.filter(function(p){return p.a}),nm={};
 Object.keys(players||{}).forEach(function(k){nm[nk(NAMES[k])]=1});var ns=ac.filter(function(p){return!nm[nk(p.n)]});
 $('ra').innerHTML='<p class="m">В списке: '+P.length+', активных: '+ac.length+'. Уже играют: '+(ac.length-ns.length)+'.</p>'+(ns.length?'<p class="m"><b>Ещё не зашли ('+ns.length+'):</b> '+ns.map(function(p){return esc(p.n)}).join(', ')+'</p>':'')}
@@ -305,9 +307,9 @@ $('mn').onclick=mem;snake();mem();nameUI();
 draw();
 if(!demo){var nx=T.filter(function(t){return open(t)&&st.r[t.id]===undefined})[0];if(nx)show(nx.id);else $('view').innerHTML='<div class="task"><h2>Скоро начнём!</h2><p>Первая таблетка откроется 16 декабря.</p></div>'}
 
-var DB=null,UID=null,A=null,U=null,AV='',OWN=false,tk=null,players={},LB=[],NAMES={},SAVE='',LBERR=0;
+var DB=null,UID=null,A=null,U=null,AV='',OWN=false,tk=null,players={},LB=[],NAMES={},SAVE='',LBERR=0,cloudReady=false;
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function sync(){if(!DB||!UID)return;clearTimeout(tk);tk=setTimeout(async function(){try{await DB.doc('players/'+UID).set({total:tot(),n:Object.keys(st.r).length,r:st.r,p:st.p||{},g:st.g||{},ach:st.ach||[],ts:Date.now()});if(SAVE!='ro')SAVE='ok'}catch(e){SAVE=SAVE=='ro'?'ro':'err'}saveUI()},400)}
+function sync(){if(!DB||!UID||!cloudReady)return;clearTimeout(tk);tk=setTimeout(async function(){try{await DB.doc('players/'+UID).set({total:tot(),n:Object.keys(st.r).length,r:st.r,p:st.p||{},g:st.g||{},ach:st.ach||[],name:st.n||'',ts:Date.now()},{merge:true});if(SAVE!='ro')SAVE='ok'}catch(e){SAVE=SAVE=='ro'?'ro':'err'}saveUI()},400)}
 function saveUI(){var b=$('sv');if(!b)return;b.textContent=SAVE=='ok'?'☁️ Прогресс сохранён в базе':SAVE=='ro'?'⚠️ У вас доступ «Просмотр»: баллы не сохраняются. Попросите организатора выдать доступ «Участник».':SAVE=='err'?'⚠️ Не удалось сохранить прогресс в базу. Попробуйте обновить страницу.':'';b.className='sv '+SAVE}
 function nk(s){return String(s||'').toLowerCase().replace(/ё/g,'е').split(/\s+/).filter(Boolean).sort().join(' ')}
 async function lb(){var R=roster.people||[],dm={},am={};R.forEach(function(p){var k=nk(p.n);dm[k]=p.d;am[k]=p.a});
@@ -315,7 +317,7 @@ var ids=Object.keys(players||{});
 try{if(U&&ids.length){var ps=await U.profiles(ids);ids.forEach(function(i){NAMES[i]=(ps[i]&&ps[i].name)||''})}}catch(e){}
 var a=ids.map(function(k){var p=players[k];return{id:k,name:NAMES[k]||'Участник',total:p.total||0,n:p.n||0,ach:p.ach||[]}}).filter(function(p){var k=nk(p.name);return!(k in am)||am[k]}).sort(function(x,y){return y.total-x.total||y.n-x.n});LB=a;
 var h='<h2>🏆 Рейтинг</h2>';
-if(!DB)h+='<p class="m">Рейтинг берётся из общей базы данных и доступен после входа через корпоративный Google-аккаунт.</p>';
+if(!DB)h+='<p class="m">Рейтинг берётся из общей базы и доступен после входа по ссылке на почту @solotrade.ru.</p>';
 else if(LBERR)h+='<p class="m">Не удалось прочитать рейтинг из базы. Обновите страницу.</p>';
 else if(!a.length)h+='<p class="m">Пока пусто. Реши первое задание и стань лидером!</p>';
 else h+='<ol class="lb">'+a.slice(0,30).map(function(p,i){return'<li'+(p.id===UID?' class="me"':'')+'><span>'+(['🥇','🥈','🥉'][i]||(i+1))+'</span><b>'+esc(p.name)+' <small>🏅'+p.ach.length+'</small></b><i>'+p.total+'</i></li>'}).join('')+'</ol>';
@@ -330,29 +332,54 @@ $('tc').onclick=async function(){var D=null;try{D=await portalApi.use('downloads
 var dm={};(roster.people||[]).forEach(function(p){dm[nk(p.n)]=p.d});var rows=[['Место','Участник','Баллы','Заданий','Ачивок','Отдел']];LB.forEach(function(p,i){rows.push([i+1,p.name,p.total,p.n,p.ach.length,dm[nk(p.name)]||''])});
 var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return'"'+String(c).replace(/"/g,'""')+'"'}).join(';')}).join('\r\n');try{await D.save({filename:'rating.csv',data:csv})}catch(e){}}}
 lb();tools();
+function showLogin(msg){$('portal-login').style.display='flex';if(msg)$('portal-login-error').textContent=msg}
+function bindLogin(){
+ var form=$('portal-email-form');
+ if(!form||form._bound)return;form._bound=1;
+ try{var saved=localStorage.getItem('portalEmailForSignIn');if(saved)$('portal-email').value=saved}catch(e){}
+ form.onsubmit=async function(ev){ev.preventDefault();var eb=$('portal-email-btn');eb.disabled=true;$('portal-login-error').textContent='Отправляем письмо…';
+  try{var email=$('portal-email').value;await window.portalSendSignInLink(email);$('portal-login-error').textContent='Письмо отправлено на '+String(email).trim().toLowerCase()+'. Откройте ссылку из письма — портал откроется уже с вашим входом.'}
+  catch(e){$('portal-login-error').textContent=e.message||String(e)}
+  eb.disabled=false}}
+function watchOwn(col,bag){
+ DB.doc(col+'/'+UID).onSnapshot(function(snap){bag[UID]=snap.exists?snap.data():undefined;if(!snap.exists)delete bag[UID];sapply();rv()},function(){})}
 (async function(){try{
-if(!window.portalApi){nameUI();return}
+bindLogin();
+if(window.portalSigningIn)showLogin('Входим по ссылке из письма…');
+if(!window.portalApi){showLogin('Не удалось подключить Firebase. Обновите страницу.');nameUI();return}
 U=await portalApi.use('user');
-if(U){var me=await U.me();if(me){UID=me.id;OWN=!!me.isOwner;ADM=!!me.canEdit;st.n=me.name||'';AV=me.avatarUrl||'';try{st=Object.assign({n:me.name||'',r:{}},JSON.parse(localStorage.getItem('adv26_'+UID)||'{}'));st.n=me.name||st.n||'';st.r=st.r||{}}catch(e){}}}
-nameUI();draw();tools();
+var me=U?await U.me():null;
+if(!me){showLogin(window.portalAuthError&&window.portalAuthError.message);nameUI();return}
+UID=me.id;var em=String(me.email||'').toLowerCase();OWN=!!me.isOwner||em===ADMIN_EMAIL;ADM=!!me.canEdit||em===ADMIN_EMAIL;
+if(OWN||ADM)demo=true;
+st.n=me.name||'';AV=me.avatarUrl||'';
+try{var cached=JSON.parse(localStorage.getItem('adv26_'+UID)||'null');if(cached&&typeof cached==='object'){st=Object.assign({n:me.name||'',r:{}},cached);st.r=st.r||{}}}catch(e){}
+st.n=me.name||st.n||'';
 DB=await portalApi.use('db');A=await portalApi.use('assets');
-if(!DB||!UID){DB=null;lb();$('portal-login').style.display='flex';$('portal-login-btn').onclick=async function(){var b=this;b.disabled=true;$('portal-login-error').textContent='Открываем окно входа…';try{await window.portalSignIn();location.reload()}catch(e){$('portal-login-error').textContent='Не удалось войти: '+(e.message||e);b.disabled=false}};return}
+if(!DB){showLogin('База данных недоступна.');return}
 try{if(U&&(await U.can('data.write'))===false){SAVE='ro';saveUI()}}catch(e){}
 var ch=0;
 try{var s0=await DB.doc('players/'+UID).get();if(s0.exists){var d=s0.data();
-if(d.r)Object.keys(d.r).forEach(function(k){if(st.r[k]===undefined){st.r[k]=d.r[k];ch=1}});
-st.p=st.p||{};if(d.p)Object.keys(d.p).forEach(function(k){if(st.r[k]===undefined&&(!st.p[k]||st.p[k].length<d.p[k].length)){st.p[k]=d.p[k];ch=1}});
-if(d.g){st.g=st.g||{};if(d.g.snake>(st.g.snake||0))st.g.snake=d.g.snake;if(d.g.mem&&(!st.g.mem||d.g.mem<st.g.mem))st.g.mem=d.g.mem}
-st.ach=(st.ach||[]).concat((d.ach||[]).filter(function(i){return(st.ach||[]).indexOf(i)<0}));
-try{if(UID)localStorage.setItem('adv26_'+UID,JSON.stringify(st))}catch(e){}}}catch(e){SAVE='err';saveUI()}
-draw();sync();tools();
-if(ch&&!demo){var nx=T.filter(function(t){return open(t)&&st.r[t.id]===undefined})[0];if(nx)show(nx.id)}
+if(d.r)Object.keys(d.r).forEach(function(k){var rv=+d.r[k];if(st.r[k]===undefined||(+st.r[k]<rv)){st.r[k]=d.r[k];ch=1}});
+st.p=st.p||{};if(d.p)Object.keys(d.p).forEach(function(k){if(st.r[k]===undefined&&(!st.p[k]||st.p[k].length<(d.p[k]||[]).length)){st.p[k]=d.p[k];ch=1}});
+if(d.g){st.g=st.g||{};if((d.g.snake||0)>(st.g.snake||0)){st.g.snake=d.g.snake;ch=1}if(d.g.mem&&(!st.g.mem||d.g.mem<st.g.mem)){st.g.mem=d.g.mem;ch=1}}
+var before=(st.ach||[]).slice();st.ach=before.concat((d.ach||[]).filter(function(i){return before.indexOf(i)<0}));
+try{localStorage.setItem('adv26_'+UID,JSON.stringify(st))}catch(e){}}}catch(e){SAVE='err';saveUI()}
+cloudReady=true;
+$('portal-login').style.display='none';
+nameUI();draw();tools();sync();
+if(!demo){var nx=T.filter(function(t){return open(t)&&st.r[t.id]===undefined})[0];if(nx)show(nx.id)}
+else if(ch){var nxA=T.filter(function(t){return st.r[t.id]===undefined})[0];if(nxA)show(nxA.id)}
 var er=function(){};
 DB.collection('players').onSnapshot(function(s){LBERR=0;players={};s.docs.forEach(function(x){players[x.id]=x.data()});lb();achs();adm()},function(){LBERR=1;lb()});
-DB.collection('roster').onSnapshot(function(s){roster={people:[]};s.docs.forEach(function(x){if(x.id=='list')roster=x.data()});draw();lb();adm()},er);
-DB.collection('subs').onSnapshot(function(s){subs={};s.docs.forEach(function(x){subs[x.id]=x.data()});sapply();rv()},er);
-DB.collection('reviews').onSnapshot(function(s){reviews={};s.docs.forEach(function(x){reviews[x.id]=x.data()});sapply();rv()},er);
-}catch(e){}})();
+DB.collection('roster').onSnapshot(function(s){roster={people:[]};s.docs.forEach(function(x){if(x.id=='list')roster=x.data()});try{localStorage.setItem('advros',JSON.stringify(roster))}catch(e){}draw();lb();adm()},er);
+if(OWN||ADM){
+ DB.collection('subs').onSnapshot(function(s){subs={};s.docs.forEach(function(x){subs[x.id]=x.data()});sapply();rv()},er);
+ DB.collection('reviews').onSnapshot(function(s){reviews={};s.docs.forEach(function(x){reviews[x.id]=x.data()});sapply();rv()},er);
+}else{
+ watchOwn('subs',subs);watchOwn('reviews',reviews);
+}
+}catch(e){showLogin(e.message||String(e));nameUI()}})();
 /* Новогоднее оформление: гирлянда, обратный отсчёт, снег */
 (function(){var g=$('gar'),C=['#fc3f1d','#ffdb4d','#2d7bf4','#2fd4a0'],h='';for(var i=0;i<26;i++)h+='<i style="--c:'+C[i%4]+';animation-delay:'+(i%5*.3)+'s"></i>';g.innerHTML=h;
 var dl=Math.ceil((new Date(2027,0,1)-new Date())/864e5);$('ny').textContent=dl>0?'🎄 До Нового года: '+dl+' дн.':'🎆 С Новым годом!';

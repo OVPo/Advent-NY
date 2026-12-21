@@ -5,9 +5,10 @@ window.PORTAL_CONFIG = {
   projectId: "advent-calendar-f65f9",
   storageBucket: "advent-calendar-f65f9.firebasestorage.app",
   messagingSenderId: "1003393573037",
-  appId: "1:1003393573037:web:c5ca214942a10113a5e624"
+  appId: "1:1003393573037:web:c5ca214942a10113a5e624",
   // Только корпоративный домен. Пустая строка отключает проверку домена.
   allowedEmailDomain: "solotrade.ru",
-  // Администраторы портала. Тот же список нужно указать в firestore.rules и storage.rules.
+  // Администраторы портала: полный доступ и все задания заранее.
+  // Тот же список указан в firestore.rules и storage.rules.
   adminEmails: ["olga.degtyareva@solotrade.ru"]
 };
