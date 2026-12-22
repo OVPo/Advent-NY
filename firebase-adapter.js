@@ -143,11 +143,72 @@
 
   window.portalAuthError = null;
   window.portalSigningIn = auth.isSignInWithEmailLink(window.location.href);
+  async function handlePasswordLink(code) {
+    var status = document.getElementById('portal-login-error');
+    status.textContent = 'Проверяем ссылку…';
+    var address;
+    try {
+      address = await auth.verifyPasswordResetCode(code);
+      if (!isCorporateEmail(address)) throw new Error();
+    } catch (e) {
+      status.textContent = e.code === 'auth/network-request-failed' ?
+        'Нет связи с Firebase. Обновите страницу.' : 'Ссылка недействительна или уже использована. Запросите новое письмо.';
+    }
+    var back = document.createElement('a');
+    back.href = window.location.pathname;
+    back.textContent = 'Вернуться ко входу';
+    status.after(back);
+    if (!isCorporateEmail(address)) return;
+    clearSignInUrl();
+    var form = document.createElement('form');
+    form.innerHTML = '<label>Рабочая почта<input class="name" readonly autocomplete="username"></label>' +
+      '<label>Новый пароль<input class="name" type="password" name="password" autocomplete="new-password" minlength="8" required placeholder="Не менее 8 символов"></label>' +
+      '<button type="submit">Сохранить и открыть календарь</button>';
+    var email = form.querySelector('[readonly]'), input = form.querySelector('[name=password]'), button = form.querySelector('button');
+    email.value = address;
+    status.before(form);
+    status.textContent = '';
+    form.onsubmit = async function (event) {
+      event.preventDefault();
+      if (button.disabled) return;
+      var password = input.value, saved = false;
+      button.disabled = true;
+      input.readOnly = true;
+      status.textContent = 'Сохраняем пароль…';
+      try {
+        await auth.confirmPasswordReset(code, password);
+        saved = true;
+        input.value = '';
+        status.textContent = 'Пароль сохранён. Открываем календарь…';
+        await window.portalPasswordLogin(address, password);
+      } catch (e) {
+        if (saved) {
+          form.remove();
+          status.textContent = 'Пароль сохранён. ' + e.message;
+        } else {
+          status.textContent = e.code === 'auth/weak-password' || e.code === 'auth/password-does-not-meet-requirements'
+            ? 'Выберите более сложный пароль.' : authError(e).message;
+          input.readOnly = false;
+          button.disabled = false;
+        }
+      }
+    };
+  }
   var authReady = (async function () {
     await persistence;
     var restored = await new Promise(function (resolve) {
       var off = auth.onAuthStateChanged(function (user) { off(); resolve(user); });
     });
+    var params = new URLSearchParams(location.search);
+    if (params.get('mode') && params.has('oobCode') && params.get('mode') !== 'signIn') {
+      if (params.get('mode') === 'resetPassword') {
+        await handlePasswordLink(params.get('oobCode'));
+      } else {
+        location.replace('https://' + cfg.authDomain + '/__/auth/action' + location.search);
+      }
+      // Keep normal portal startup suspended until navigation, even with an existing session.
+      return new Promise(function () {});
+    }
     if (isVerifiedAllowed(restored)) {
       if (window.portalSigningIn) clearSignInUrl();
       return restored;
