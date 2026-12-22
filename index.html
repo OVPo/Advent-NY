@@ -55,7 +55,7 @@ figure em{position:absolute;top:8px;left:8px;background:var(--pill);color:#fff;f
 figure div{padding:6px 10px 10px;display:flex;gap:6px}
 .lk{font:700 14px Manrope;border:2px solid var(--foil);background:transparent;color:var(--ink);border-radius:99px;padding:4px 12px;cursor:pointer}
 #tools{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}#tools button{font:600 13px Manrope;border:2px dashed var(--mute);background:transparent;color:var(--mute);border-radius:12px;padding:6px 12px;cursor:pointer}
-.rvi{border-top:1px solid var(--foil);padding:10px 0}label.m{display:block;margin-top:10px}
+.rvi{overflow-wrap:anywhere;white-space:pre-line;border-top:1px solid var(--foil);padding:10px 0}label.m{display:block;margin-top:10px}
 .tab{display:none}.tab.on{display:block}
 nav{display:flex;gap:6px;overflow-x:auto;margin:0 0 16px;padding-bottom:4px}nav button{flex:none;font:700 14px Manrope,sans-serif;border:0;border-radius:99px;padding:8px 14px;background:var(--card);color:var(--ink);cursor:pointer}nav button.on{background:var(--vio);color:#fff}
 .ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.ach{background:var(--bg);border-radius:16px;padding:12px;text-align:center;opacity:.45;filter:grayscale(1)}.ach.on{opacity:1;filter:none;outline:2px solid var(--mint)}.ach b{display:block;font-size:30px}.ach .m{font-size:13px;margin:2px 0}.ach small{color:var(--mute)}
@@ -112,7 +112,13 @@ body{background:linear-gradient(180deg,var(--sky1),var(--bg) 55%) fixed}
 <section class="fin tab" id="t-game"><h2>🐍 Змейка</h2><p class="m">Собирай 💊 и не врезайся. 10 очков дают ачивку, до 15 баллов уходят в рейтинг.</p><canvas id="cv" width="300" height="300" style="max-width:100%;border-radius:14px;background:#17133a;touch-action:none"></canvas><div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="go" id="sg">Играть</button><b>Счёт: <span id="sk">0</span></b><span id="ss" class="m"></span></div><div style="display:flex;gap:8px;margin-top:8px"><button class="lk" data-d="-1,0">◀</button><button class="lk" data-d="0,-1">▲</button><button class="lk" data-d="0,1">▼</button><button class="lk" data-d="1,0">▶</button></div>
 <h2 style="margin-top:26px">🧠 Мемори</h2><p class="m">Найди 6 пар. Победа даёт +10 баллов и ачивку.</p><div id="mg"></div><p><b id="mm"></b> <button class="lk" id="mn">Заново</button></p></section>
 <section class="fin tab" id="ach"></section>
-<section class="fin tab" id="adm"><h2>⚙️ Админка</h2><p class="m">Загрузите сотрудников: по строке «Фамилия Имя;Отдел;1;email» (1 активен, 0 нет, email по желанию). Новый список заменяет прежний. Неактивные не попадают в рейтинг. Список нужен для зачёта отделов, а имя участника берётся из его профиля.</p><textarea id="rt" rows="6" placeholder="Иванов Иван;Продажи;1;ivanov@company.ru"></textarea><input type="file" id="rf" accept=".csv,.txt" style="display:block;margin:8px 0"><button class="go" id="ru">Загрузить список</button><div class="fb" id="rm"></div><div id="ra" style="margin-top:12px"></div><div id="rv"></div><div id="tools"></div></section>
+<section class="fin tab" id="adm"><h2>Проверка заданий</h2>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<select class="name" aria-label="Статус" id="review-state"><option value="p" id="state-p">На проверке</option><option value="ok" id="state-ok">Принятые</option><option value="no" id="state-no">Возвращённые</option></select>
+<select class="name" aria-label="Задание" id="review-task"></select>
+<input type="search" class="name" id="review-search" placeholder="Имя или корпоративная почта"></div>
+<div id="rv" aria-live="polite"></div><dialog id="preview-card"><form method="dialog"><button class="lk">Закрыть</button></form><img id="large-card" alt="Открытка" style="max-width:85vw;max-height:75vh"></dialog>
+<div id="owner-tools" hidden><h2>Управление календарём</h2><p class="m">Загрузите сотрудников: по строке «Фамилия Имя;Отдел;1;email» (1 активен, 0 нет, email по желанию). Новый список заменяет прежний. Неактивные не попадают в рейтинг. Список нужен для зачёта отделов, а имя участника берётся из его профиля.</p><textarea id="rt" rows="6" placeholder="Иванов Иван;Продажи;1;ivanov@company.ru"></textarea><input type="file" id="rf" accept=".csv,.txt" style="display:block;margin:8px 0"><button class="go" id="ru">Загрузить список</button><div class="fb" id="rm"></div><div id="ra" style="margin-top:12px"></div><div id="tools"></div></div></section>
 </main>
 <script>
 var Q=function(id,d,tag,t,learn,qs){qs=qs.split('\n');return{id:id,d:d,k:'q',tag:tag,t:t,learn:learn,qs:qs,p:qs.length}};
@@ -193,11 +199,26 @@ return a.length?'<select class="name" id="f'+i+'"><option value="">Выбери�
 function aform(t,id,done){var sb=((subs[UID]||{}).s||{})[id],rw=((reviews[UID]||{}).s||{})[id]||{},h='<p><b>'+t.q+'</b></p>';
 if(!DB||!UID)return h+'<p class="m">Отправка заданий работает на опубликованной странице, открытой из аккаунта организации.</p>';
 if(id==8 && st.r[id]<t.p)done=false;
-if(done||rw.st=='ok')h+='<div class="fb g">✅ Принято! +'+t.p+' баллов.</div>';
-else if(sb&&(!rw.st||(rw.ts||0)<sb.ts))h+='<div class="fb">⏳ Отправлено, ждёт проверки организатора. Баллы придут после подтверждения.</div>';
+if(sb&&statusOf(sb,rw)==='p')rw={};
+if(done||rw.st=='ok')h+='<div class="fb g">✅ Принято! +'+t.p+' баллов.</div>'+(rw.cm?'<p>'+esc(rw.cm)+'</p>':'');
+else if(sb&&!rw.st)h+='<div class="fb">⏳ Ответ на проверке. Баллы придут после подтверждения.</div>';
 else{if(rw.st=='no')h+='<div class="fb b">↩ Нужно доработать: '+esc(rw.cm||'без комментария')+'</div>';
 h+=t.f.map(function(f,i){if(f=='to')return'<label class="m">Кому (коллега из другого отдела)</label>'+toSel(i);if(f=='img')return'<label class="m">Фото или картинка</label><input type="file" id="f'+i+'" accept="image/*" style="display:block;margin:6px 0">';return'<label class="m">'+f[0]+'</label><textarea id="f'+i+'" rows="'+(f[1]>40?4:2)+'" placeholder="Минимум '+f[1]+' символов"></textarea>'}).join('')+'<button class="go" id="sb" style="margin-top:10px">Отправить сообщение Санте</button><div class="fb" id="sm"></div>'}
 return h}
+async function cardImage(file){
+ var bitmap=await createImageBitmap(file);
+ try{
+  var canvas=document.createElement('canvas');
+  for(var edge=1600;edge>=400;edge=Math.floor(edge*.75)){
+   var scale=Math.min(1,edge/Math.max(bitmap.width,bitmap.height));
+   canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+   var ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+   var data=canvas.toDataURL('image/jpeg',.84);
+   if(data.startsWith('data:image/jpeg;base64,/9j/')&&data.length<=650000)return data;
+  }
+  throw Error('image')
+ }finally{bitmap.close()}
+}
 function abind(t){var b=$('sb');if(!b)return;b.onclick=async function(){var m=$('sm'),o={},img=null,bad='';
 for(var i=0;i<t.f.length&&!bad;i++){var f=t.f[i];
 if(f=='to'){var v=$('f'+i).value.trim();if(!v)bad='Выберите получателя.';else if(nk(v)==nk(st.n))bad='Нельзя отправлять самому себе.';else if(dep(st.n)&&dep(v)&&dep(st.n)==dep(v))bad='Нужен коллега из другого отдела.';else o.to=v}
@@ -206,9 +227,12 @@ else{var w=$('f'+i).value.trim();if(w.length<f[1])bad='«'+f[0]+'»: миним�
 if(!bad&&!st.n)bad='Имя не определилось из профиля. Войдите по ссылке из письма на адрес @solotrade.ru.';
 if(bad){m.textContent=bad;m.className='fb b';return}
 b.disabled=true;m.className='fb';m.textContent='Отправляю…';
-try{if(img){if(!A)throw 0;var r=await A.upload(img);o.img=r.id}
-var d=JSON.parse(JSON.stringify(subs[UID]||{}));d.s=d.s||{};o.st='p';o.ts=Date.now();d.s[t.id]=o;await DB.doc('subs/'+UID).set(d)}
-catch(e){m.textContent='Не получилось отправить. Попробуйте ещё раз.';m.className='fb b';b.disabled=false}}}
+try{
+ if(img)o.img=await cardImage(img);
+ o.author=st.n;o.st='p';o.ts=Date.now();
+ await DB.doc('subs/'+UID).set({s:{[t.id]:o}},{mergeFields:['s.'+t.id]});
+ toast('Ответ сохранён и передан на проверку')
+}catch(e){m.textContent='Не удалось сохранить ответ. Проверьте файл и подключение.';m.className='fb b';b.disabled=false;toast('Ответ не сохранён. Повторите попытку.')}}}
 function show(id){curTask=id;
 var t=T.filter(function(x){return x.id==id})[0],done=st.r[id]!==undefined,V=$('view');
 var h='<div class="task"><span class="tag">'+t.d+' декабря · '+t.tag+'</span><h2>'+t.t+'</h2><div class="learn">💡 '+t.learn+'</div>';
@@ -232,15 +256,100 @@ V.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){var ok=b.dat
 if(t.k=='a')abind(t);
 V.scrollIntoView({behavior:'smooth',block:'nearest'});
 $('strip').querySelectorAll('.pill').forEach(function(p){p.classList.toggle('open',p.dataset.i==id)})}
-function sapply(){var m=(reviews[UID]||{}).s||{},sb=(subs[UID]||{}).s||{},ch=0,sig='';Object.keys(m).forEach(function(k){sig+=k+m[k].st+(m[k].ts||'');var t=T.filter(function(x){return x.id==k})[0];if(t&&t.k=='a'&&m[k].st=='ok'&&(st.r[k]===undefined||st.r[k]<t.p)){st.r[k]=t.p;ch=1}});Object.keys(sb).forEach(function(k){sig+='s'+k+sb[k].ts});
+function sapply(){var m=(reviews[UID]||{}).s||{},sb=(subs[UID]||{}).s||{},ch=0,sig='';Object.keys(m).forEach(function(k){sig+=k+m[k].st+(m[k].ts||'');var t=T.filter(function(x){return x.id==k})[0];if(t&&t.k=='a'&&m[k].st=='ok'&&(st.r[k]===undefined||st.r[k]<t.p)){st.r[k]=t.p;ch=1;toast(t.t+': принято, +'+t.p+' баллов')}});Object.keys(sb).forEach(function(k){sig+='s'+k+sb[k].ts});
 if(ch){save();draw()}
-if(sig!==lastSig){lastSig=sig;var c=T.filter(function(x){return x.id==curTask})[0];if(c&&c.k=='a')show(curTask)}}
-async function rv(){if(!(OWN||demo||ADM))return;var h='',n=0,ids=Object.keys(subs),ps={};
-try{if(U&&ids.length)ps=await U.profiles(ids)}catch(e){}
-ids.forEach(function(u){var ss=subs[u].s||{},rr=(reviews[u]||{}).s||{};Object.keys(ss).forEach(function(k){var x=ss[k],r=rr[k]||{};if(r.st&&(r.ts||0)>=x.ts)return;var t=T.filter(function(q){return q.id==k})[0];if(!t)return;n++;
-h+='<div class="rvi"><b>'+esc((ps[u]&&ps[u].name)||'Участник')+'</b> · '+esc(t.t)+(x.to?' → '+esc(x.to):'')+(x.t||[]).map(function(f){return'<p class="m"><i>'+esc(f[0])+':</i> '+esc(f[1])+'</p>'}).join('')+(x.img?'<img src="'+esc(x.img)+'" alt="" style="max-width:100%;max-height:220px;border-radius:12px;display:block;margin:6px 0">':'')+'<input class="name" placeholder="Комментарий, если возвращаете" style="margin:6px 0"><button class="go" data-u="'+esc(u)+'" data-t="'+k+'" data-a="ok">✓ Принять</button> <button class="lk" data-u="'+esc(u)+'" data-t="'+k+'" data-a="no">↩ Вернуть</button></div>'})});
-$('rv').innerHTML='<h2 style="font-size:18px;margin-top:20px">Проверка заданий ('+n+')</h2>'+(h||'<p class="m">Новых отправок нет.</p>')}
-$('rv').onclick=function(e){var b=e.target.closest('button');if(!b||!DB)return;var u=b.dataset.u,d=JSON.parse(JSON.stringify(reviews[u]||{}));d.s=d.s||{};var c=b.closest('.rvi').querySelector('input');d.s[b.dataset.t]={st:b.dataset.a,cm:b.dataset.a=='no'&&c?c.value:'',ts:Date.now()};DB.doc('reviews/'+u).set(d).catch(function(){$('rm').textContent='Нет прав записи: проверять задания может Редактор или владелец.'})};
+if(sig!==lastSig){lastSig=sig;
+Object.keys(m).forEach(function(k){
+ if(m[k].st!=='no'||!sb[k]||statusOf(sb[k],m[k])!=='no')return;
+ var key='returned_'+UID+'_'+k+'_'+m[k].ts;
+ try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch(e){}
+ var t=T.find(function(x){return x.id==k});if(t)toast(t.t+': задание вернули на доработку')
+});var c=T.filter(function(x){return x.id==curTask})[0];
+if(c&&c.k=='a'&&(sb[curTask]||m[curTask]))show(curTask)}}
+var CAN_REVIEW=false,reviewProfiles={},queueRows=[],reviewRun=0,notes={};
+function statusOf(x,r){
+ if(!r || (r.forTs!=null ? r.forTs!==x.ts : r.ts<x.ts))return 'p';
+ return r.st==='ok'||r.st==='no'?r.st:'p'
+}
+function ranked(p){
+ var total=p.total||0,n=p.n||0;
+ T.forEach(function(t){
+  if(t.k!=='a'||!p.awards||p.awards[t.id]!==true)return;
+  var old=(p.r||{})[t.id];
+  if(old===undefined)n++;
+  total+=Math.max(0,t.p-(Number(old)||0))
+ });
+ return {total:total,n:n}
+}
+async function rv(){
+ if(!CAN_REVIEW)return;
+ var run=++reviewRun,ids=Object.keys(subs),missing=ids.filter(function(u){return !reviewProfiles[u]});
+ try{if(missing.length)Object.assign(reviewProfiles,await U.profiles(missing))}catch(e){}
+ if(run!==reviewRun)return;
+ queueRows=[];
+ ids.forEach(function(u){
+  var profile=reviewProfiles[u]||{},ss=subs[u].s||{},rr=(reviews[u]||{}).s||{};
+  ((reviews[u]||{}).history||[]).forEach(function(r){
+   var t=T.find(function(t){return t.id==r.id});
+   if(t)queueRows.push({u:u,t:t,x:{ts:r.ts,t:r.answers||[]},r:r,status:r.st,name:profile.name||'Участник',email:profile.email||''})
+  });
+  T.filter(function(t){return t.k==='a'&&ss[t.id]}).forEach(function(t){
+   var x=ss[t.id],r=rr[t.id],status=statusOf(x,r);
+   queueRows.push({u:u,t:t,x:x,r:r,status:status,name:profile.name||x.author||'Участник',email:profile.email||'',key:u+'_'+t.id+'_'+x.ts});
+   if(r&&status==='p'&&r.st==='no')queueRows.push({u:u,t:t,x:{ts:r.ts,t:r.answers||[]},r:r,status:'no',name:profile.name||x.author||'Участник',email:profile.email||'',prior:true})
+  })
+ });
+ queueRows.sort(function(a,b){return b.x.ts-a.x.ts});
+ var labels={p:'На проверке',ok:'Принятые',no:'Возвращённые'};
+ Object.keys(labels).forEach(function(k){
+  var count=queueRows.filter(function(row){return row.status===k}).length;
+  $('state-'+k).textContent=labels[k]+' ('+count+')';
+  if(k==='p')$('tb-adm').textContent=(ADM?'⚙️ Админ':'📥 Проверка')+(count?' · '+count:'')
+ });
+ renderQueue()
+}
+function renderQueue(){
+ var filter=$('review-state').value,task=$('review-task').value,query=$('review-search').value.toLowerCase().trim();
+ $('rv').innerHTML=queueRows.map(function(row,i){
+  var {u,t,x,r,status,name,email,key}=row;
+  if(status!==filter||(task&&task!=t.id)||!(name+' '+email).toLowerCase().includes(query))return '';
+  var h='<article class="rvi" data-index="'+i+'"><b>'+esc(name)+'</b> · '+esc(email)+'<p>'+t.d+' декабря · '+esc(t.t)+' · '+t.p+' б.</p><small>'+esc(new Date(x.ts).toLocaleString('ru-RU'))+'</small>';
+  if(x.to)h+='<p>Кому: '+esc(x.to)+'</p>';
+  (Array.isArray(x.t)?x.t:[]).forEach(function(f){if(f)h+='<p><b>'+esc(f[0])+'</b><br>'+esc(f[1])+'</p>'});
+  if(/^data:image\/jpeg;base64,|^https:\/\/firebasestorage\.googleapis\.com\//.test(x.img||''))h+='<button data-act="zoom" class="lk"><img loading="lazy" src="'+esc(x.img)+'" alt="Увеличить открытку" style="max-width:100%;max-height:200px"></button><p><a download="card.jpg" target="_blank" rel="noopener" href="'+esc(x.img)+'">Скачать открытку</a></p>';
+  if(status!=='p')h+='<p>'+(status==='ok'?'✅ Принято':'↩ Возвращено')+' · '+esc(new Date(r.ts).toLocaleString('ru-RU'))+' '+esc(r.by||'')+'</p><p>'+esc(r.cm||'')+'</p>';
+  else if(u===UID&&!ADM)h+='<p>Ваш ответ проверит другой администратор.</p>';
+  else h+='<input class="name" maxlength="500" placeholder="Комментарий для участника" value="'+esc(notes[key]||'')+'"><button class="go" data-act="ok">Принять · +'+t.p+'</button> <button class="lk" data-act="no">Вернуть</button>';
+  return h+'</article>'
+ }).join('')||'<p class="m">Нет ответов по выбранным условиям.</p>'
+}
+$('review-task').innerHTML='<option value="">Все задания</option>'+T.filter(function(t){return t.k==='a'}).map(function(t){return '<option value="'+t.id+'">'+t.d+' · '+esc(t.t)+'</option>'}).join('');
+$('review-search').oninput=$('review-state').onchange=$('review-task').onchange=renderQueue;
+$('rv').oninput=function(e){var row=queueRows[e.target.closest('article').dataset.index];notes[row.key]=e.target.value};
+$('rv').onclick=async function(e){
+ var b=e.target.closest('button');if(!b||!CAN_REVIEW)return;
+ var row=queueRows[b.closest('article').dataset.index],{u,t,x,key}=row,action=b.dataset.act;
+ if(action==='zoom'){$('large-card').src=x.img;$('preview-card').showModal();return}
+ if((u===UID&&!ADM)||row.status!=='p'||!['ok','no'].includes(action))return;
+ var cm=(notes[key]||'').trim();
+ if(action==='no'&&!cm){toast('Укажите, что доработать');return}
+ b.disabled=true;
+ try{
+  var db=firebase.firestore(),ref=db.doc('reviews/'+u),id=String(t.id);
+  await db.runTransaction(async function(tx){
+   var snap=await tx.get(db.doc('subs/'+u)),decision=await tx.get(ref);
+   var current=snap.exists&&(snap.data().s||{})[id],previous=decision.exists&&(decision.data().s||{})[id];
+   if(!current||current.ts!==x.ts||statusOf(current,previous)!=='p')throw Error('changed');
+   var result={st:action,ts:Date.now(),forTs:x.ts,cm:cm,by:firebase.auth().currentUser.email};
+   result.answers=(x.t||[]).slice(0,8).map(function(f){return {0:String(f[0]).slice(0,100),1:String(f[1]).slice(0,3000)}});
+   var update={s:{[id]:result}};
+   if(previous)update.history=firebase.firestore.FieldValue.arrayUnion(Object.assign({},previous,{id:id}));
+   tx.set(ref,update,{merge:true});
+   if(action==='ok')tx.set(db.doc('players/'+u),{awards:{[id]:true}},{merge:true})
+  });
+  delete notes[key];toast(action==='ok'?'Задание принято':'Возвращено на доработку')
+ }catch(err){b.disabled=false;toast(err.message==='changed'?'Ответ уже изменился. Обновите список.':'Решение не сохранено. Повторите попытку.')}
+};
 $('strip').onclick=function(e){var b=e.target.closest('.pill');if(b&&!b.disabled)show(b.dataset.i)};
 
 var ADM=false,roster={people:[]},SKS=null;try{roster=JSON.parse(localStorage.getItem('advros'))||roster}catch(e){}
@@ -336,7 +445,7 @@ function nk(s){return String(s||'').toLowerCase().replace(/ё/g,'е').split(/\s+
 async function lb(){var R=roster.people||[],dm={},am={};R.forEach(function(p){var k=nk(p.n);dm[k]=p.d;am[k]=p.a});
 var ids=Object.keys(players||{});
 try{if(U&&ids.length){var ps=await U.profiles(ids);ids.forEach(function(i){NAMES[i]=(ps[i]&&ps[i].name)||''})}}catch(e){}
-var a=ids.map(function(k){var p=players[k];return{id:k,name:NAMES[k]||'Участник',total:p.total||0,n:p.n||0,ach:p.ach||[]}}).filter(function(p){var k=nk(p.name);return!(k in am)||am[k]}).sort(function(x,y){return y.total-x.total||y.n-x.n});LB=a;
+var a=ids.map(function(k){var p=players[k],score=ranked(p);return{id:k,name:NAMES[k]||'Участник',total:score.total,n:score.n,ach:p.ach||[]}}).filter(function(p){var k=nk(p.name);return!(k in am)||am[k]}).sort(function(x,y){return y.total-x.total||y.n-x.n});LB=a;
 var h='<h2>🏆 Рейтинг</h2>';
 if(!DB)h+='<p class="m">Рейтинг берётся из общей базы и доступен после входа по ссылке на почту @solotrade.ru.</p>';
 else if(LBERR)h+='<p class="m">Не удалось прочитать рейтинг из базы. Обновите страницу.</p>';
@@ -345,7 +454,7 @@ else h+='<ol class="lb">'+a.slice(0,30).map(function(p,i){return'<li'+(p.id===UI
 if(R.length&&a.length){var ds={};a.forEach(function(p){var d=dm[nk(p.name)]||'—';(ds[d]=ds[d]||[]).push(p.total)});
 h+='<h2 style="margin-top:22px;font-size:18px">🏢 Зачёт отделов (среднее)</h2><ol class="lb">'+Object.keys(ds).map(function(d){return[d,ds[d].reduce(function(x,y){return x+y},0)/ds[d].length]}).sort(function(x,y){return y[1]-x[1]}).map(function(r,i){return'<li><span>'+(i+1)+'</span><b>'+esc(r[0])+'</b><i>'+Math.round(r[1])+'</i></li>'}).join('')+'</ol>'}
 $('lb').innerHTML=h}
-function tools(){var isA=OWN||ADM||demo;$('tb-adm').hidden=!isA;if(!isA)return;adm();rv();
+function tools(){$('tb-adm').hidden=!CAN_REVIEW;$('owner-tools').hidden=!ADM;if(CAN_REVIEW)rv();if(!ADM)return;adm();
 $('tools').innerHTML='<button id="td">'+(demo?'🔒 Выключить режим проверки':'🔓 Режим проверки: открыть все дни')+'</button><button id="tr">Сбросить мои баллы</button><button id="tc">⬇️ Скачать рейтинг (CSV)</button>';
 $('td').onclick=function(){demo=!demo;draw();tools();if(demo)show(1)};
 $('tr').onclick=function(){st.r={};st.p={};save();draw();$('view').innerHTML=''};
@@ -387,6 +496,7 @@ U=await portalApi.use('user');
 var me=U?await U.me():null;
 if(!me){showLogin(window.portalAuthError&&window.portalAuthError.message);nameUI();return}
 UID=me.id;var em=String(me.email||'').toLowerCase();OWN=!!me.isOwner||em===ADMIN_EMAIL;ADM=!!me.canEdit||em===ADMIN_EMAIL;
+CAN_REVIEW=ADM||em==='viktoriya.gomzina@solotrade.ru';
 if(OWN||ADM)demo=true;
 st.n=me.name||'';AV=me.avatarUrl||'';
 try{var cached=JSON.parse(localStorage.getItem('adv26_'+UID)||'null');if(cached&&typeof cached==='object'){st=Object.assign({n:me.name||'',r:{}},cached);st.r=st.r||{}}}catch(e){}
@@ -406,10 +516,10 @@ $('portal-login').style.display='none';
 nameUI();draw();tools();sync();
 if(!demo){var nx=T.filter(function(t){return open(t)&&st.r[t.id]===undefined})[0];if(nx)show(nx.id)}
 else if(ch){var nxA=T.filter(function(t){return st.r[t.id]===undefined})[0];if(nxA)show(nxA.id)}
-var er=function(){};
+var er=function(e){if(CAN_REVIEW)$('rv').textContent='Ошибка загрузки ответов: '+e.code};
 DB.collection('players').onSnapshot(function(s){LBERR=0;players={};s.docs.forEach(function(x){players[x.id]=x.data()});lb();achs();adm()},function(){LBERR=1;lb()});
 DB.collection('roster').onSnapshot(function(s){roster={people:[]};s.docs.forEach(function(x){if(x.id=='list')roster=x.data()});try{localStorage.setItem('advros',JSON.stringify(roster))}catch(e){}draw();lb();adm()},er);
-if(OWN||ADM){
+if(CAN_REVIEW){
  DB.collection('subs').onSnapshot(function(s){subs={};s.docs.forEach(function(x){subs[x.id]=x.data()});sapply();rv()},er);
  DB.collection('reviews').onSnapshot(function(s){reviews={};s.docs.forEach(function(x){reviews[x.id]=x.data()});sapply();rv()},er);
 }else{
