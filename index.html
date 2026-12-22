@@ -169,15 +169,20 @@ nav button[hidden],[hidden]{display:none!important}
  #mg{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(max-height:500px){#portal-login .panel{padding:14px}.theme{margin-bottom:5px}#portal-login p{margin:6px 0}}
+#portal-login #login-actions button{background:transparent;color:var(--accent);padding:7px 4px;font-size:15px}
 </style>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <script defer src="./firebase-config.js"></script>
-<script defer src="./firebase-adapter.js?v=3"></script>
+<script defer src="./firebase-adapter.js?v=4"></script>
 </head><body>
-<div id="portal-login"><div class="panel"><label class="theme">Тема <select aria-label="Тема оформления" class="theme-pick"><option value="auto">Как на устройстве</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label><h2>🎄 Новогодний портал</h2><div id="portal-login-fields" hidden><p>Войдите с рабочей почтой @solotrade.ru.</p><form id="portal-email-form"><input id="portal-email" class="name" type="email" inputmode="email" autocomplete="email" placeholder="имя@solotrade.ru" required><input hidden disabled id="portal-password" class="name" type="password" placeholder="Пароль портала" autocomplete="current-password" required><button id="portal-email-btn" type="submit">Получить ссылку для входа</button></form><button type="button" id="login-mode" style="background:transparent;color:var(--vio)">Войти с паролем</button></div><p role="status" id="portal-login-error">Проверяем вход…</p></div></div>
+<div id="portal-login"><div class="panel"><label class="theme">Тема <select aria-label="Тема оформления" class="theme-pick"><option value="auto">Как на устройстве</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label><h2>🎄 Новогодний портал</h2><div id="portal-login-fields" hidden><p>Войдите с рабочей почтой @solotrade.ru.</p><form id="portal-email-form"><input id="portal-email" class="name" type="email" inputmode="email" autocomplete="email" placeholder="имя@solotrade.ru" required><input id="portal-password" class="name" type="password" placeholder="Пароль портала" autocomplete="current-password" required><button id="portal-email-btn" type="submit">Войти</button></form>
+<div id="login-actions"><button type="button" data-mode="create">Первый вход · создать пароль</button>
+<button type="button" data-mode="reset">Задать или восстановить пароль</button>
+<button type="button" data-mode="link">Войти по ссылке</button>
+<button type="button" data-mode="login" hidden>Вернуться ко входу</button></div></div><p role="status" id="portal-login-error">Проверяем вход…</p></div></div>
 <canvas id="snow" aria-hidden="true"></canvas><main>
 <div class="gar" id="gar" aria-hidden="true"></div>
 <label class="theme">Тема <select aria-label="Тема оформления" class="theme-pick"><option value="auto">Как на устройстве</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label><header class="hero"><div><h1>Адвент-блистер 💊❄️</h1>
@@ -273,6 +278,18 @@ $('fin').innerHTML='<h2>'+(all?'Блистер пуст! 🎉':'Итоги бу�
 }
 function mix(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),v=a[i];a[i]=a[j];a[j]=v}return a}
 var curTask=0,subs={},reviews={},lastSig='';
+function readRoster(data){
+ if(Array.isArray(data.people))return data;
+ try{
+  var people=JSON.parse(data.peopleJSON||'[]');
+  return {people:people.filter(function(p){return p&&typeof p.n==='string'&&typeof p.d==='string'&&officeMail(p.e)})}
+ }catch(e){return {people:[]}}
+}
+function employeeName(profile){
+ var email=officeMail(profile&&profile.email);
+ var member=email&&(roster.people||[]).find(function(p){return officeMail(p.e)===email});
+ return member?member.n:(profile&&profile.name)||''
+}
 function dep(n){var p=(roster.people||[]).filter(function(q){return nk(q.n)==nk(n)})[0];return p&&p.d}
 var myAddress='';
 function officeMail(value){
@@ -561,7 +578,7 @@ if(SAVE==='err'){var retry=document.createElement('button');retry.textContent='�
 function nk(s){return String(s||'').toLowerCase().replace(/ё/g,'е').split(/\s+/).filter(Boolean).sort().join(' ')}
 async function lb(){var R=roster.people||[],dm={},am={};R.forEach(function(p){var k=nk(p.n);dm[k]=p.d;am[k]=p.a});
 var ids=Object.keys(players||{});
-try{if(U&&ids.length){var ps=await U.profiles(ids);ids.forEach(function(i){NAMES[i]=(ps[i]&&ps[i].name)||''})}}catch(e){}
+try{if(U&&ids.length){var ps=await U.profiles(ids);ids.forEach(function(i){NAMES[i]=employeeName(ps[i])})}}catch(e){}
 var a=ids.map(function(k){var p=players[k],score=ranked(p);return{id:k,name:NAMES[k]||'Участник',total:score.total,n:score.n,ach:p.ach||[]}}).filter(function(p){var k=nk(p.name);return!(k in am)||am[k]}).sort(function(x,y){return y.total-x.total||y.n-x.n});LB=a;
 var h='<h2>🏆 Рейтинг</h2>';
 if(!DB)h+='<p class="m">Рейтинг берётся из общей базы и доступен после входа по ссылке на почту @solotrade.ru.</p>';
@@ -585,23 +602,31 @@ function bindLogin(){
  var form=$('portal-email-form');
  if(!form||form._bound)return;form._bound=1;
  try{var saved=localStorage.getItem('portalEmailForSignIn');if(saved)$('portal-email').value=saved}catch(e){}
- var pw=$('portal-password'),mode=$('login-mode'),eb=$('portal-email-btn'),status=$('portal-login-error');
- mode.onclick=function(){
-   pw.hidden=!pw.hidden;pw.disabled=pw.hidden;pw.value='';
-   eb.textContent=pw.hidden?'Получить ссылку для входа':'Войти';
-   mode.textContent=pw.hidden?'Войти с паролем':'Войти по ссылке';
-   status.textContent=''
- };
+ var pw=$('portal-password'),eb=$('portal-email-btn'),status=$('portal-login-error'),mode='login';
+ var actions=$('login-actions').querySelectorAll('button');
+ function choose(next){
+  mode=next;pw.value='';pw.disabled=pw.hidden=mode==='reset'||mode==='link';
+  pw.autocomplete=mode==='create'?'new-password':'current-password';
+  pw.minLength=mode==='create'?8:1;
+  eb.textContent={login:'Войти',create:'Создать аккаунт',reset:'Получить письмо для смены пароля',link:'Получить ссылку для входа'}[mode];
+  actions.forEach(function(b){b.hidden=mode==='login'?b.dataset.mode==='login':b.dataset.mode!=='login'});
+  status.textContent=mode==='create'?'Придумайте отдельный пароль для календаря, минимум 8 символов. Почту нужно подтвердить один раз.':mode==='reset'?'Если вы уже входили по ссылке, здесь можно задать пароль.':''
+ }
+ actions.forEach(function(b){b.onclick=function(){choose(b.dataset.mode)}});
  form.onsubmit=async function(ev){
-   ev.preventDefault();eb.disabled=mode.disabled=true;
-   status.textContent=pw.hidden?'Запрашиваем письмо…':'Входим…';
-   try{
-     var email=$('portal-email').value;
-     if(!pw.hidden){await window.portalPasswordLogin(email,pw.value);return}
-     await window.portalSendSignInLink(email);
-     status.textContent='Ссылка запрошена для '+email.trim()+'. Проверьте входящие и спам. Откройте письмо в этом же браузере.'
-   }catch(e){status.textContent=e.message||String(e)}
-   finally{eb.disabled=mode.disabled=false}
+  ev.preventDefault();if(eb.disabled)return;
+  eb.disabled=true;actions.forEach(function(b){b.disabled=true});
+  status.textContent='Подождите…';
+  try{
+   var email=$('portal-email').value.trim();
+   if(mode==='login'){await window.portalPasswordLogin(email,pw.value);return}
+   if(mode==='link'){await window.portalSendSignInLink(email);status.textContent='Откройте ссылку из письма в этом же браузере.';return}
+   var reset=mode==='reset';
+   await window.portalPasswordSetup(email,pw.value,reset);
+   choose('login');
+   status.textContent=reset?'Если аккаунт существует, на почту придёт ссылка для задания пароля.':'Подтвердите почту по ссылке из письма и войдите с паролем.'
+  }catch(e){status.textContent=e.message||String(e)}
+  finally{eb.disabled=false;actions.forEach(function(b){b.disabled=false})}
  }}
 function watchOwn(col,bag){
  DB.doc(col+'/'+UID).onSnapshot(function(snap){bag[UID]=snap.exists?snap.data():undefined;if(!snap.exists)delete bag[UID];sapply();rv()},function(){})}
@@ -635,7 +660,7 @@ if(!demo){var nx=T.filter(function(t){return open(t)&&st.r[t.id]===undefined})[0
 else if(ch){var nxA=T.filter(function(t){return st.r[t.id]===undefined})[0];if(nxA)show(nxA.id)}
 var er=function(e){if(CAN_REVIEW)$('rv').textContent='Ошибка загрузки ответов: '+e.code};
 DB.collection('players').onSnapshot(function(s){LBERR=0;players={};s.docs.forEach(function(x){players[x.id]=x.data()});lb();achs();adm()},function(){LBERR=1;lb()});
-DB.collection('roster').onSnapshot(function(s){roster={people:[]};s.docs.forEach(function(x){if(x.id=='list')roster=x.data()});try{localStorage.setItem('advros',JSON.stringify(roster))}catch(e){}draw();lb();adm()},er);
+DB.collection('roster').onSnapshot(function(s){roster={people:[]};s.docs.forEach(function(x){if(x.id==='list')roster=readRoster(x.data())});if(me){st.n=employeeName(me)||st.n;nameUI()}try{localStorage.setItem('advros',JSON.stringify(roster))}catch(e){}draw();lb();adm()},er);
 if(CAN_REVIEW){
  DB.collection('subs').onSnapshot(function(s){subs={};s.docs.forEach(function(x){subs[x.id]=x.data()});sapply();rv()},er);
  DB.collection('reviews').onSnapshot(function(s){reviews={};s.docs.forEach(function(x){reviews[x.id]=x.data()});sapply();rv()},er);

@@ -90,14 +90,36 @@
     try { window.localStorage.setItem('portalEmailForSignIn', trimmed); } catch (e) {}
   };
 
+  window.portalPasswordSetup = async function (email,password,reset) {
+    var address = email.trim().toLowerCase();
+    if (!isCorporateEmail(address)) throw new Error('Введите рабочую почту @' + domain);
+    var settings = {url:window.location.origin + window.location.pathname};
+    try {
+      if (reset) {
+        await auth.sendPasswordResetEmail(address,settings);
+        return;
+      }
+      if (password.length<8) throw new Error('Используйте минимум 8 символов.');
+      var result = await auth.createUserWithEmailAndPassword(address,password);
+      try { await result.user.sendEmailVerification(settings); }
+      finally { await auth.signOut(); }
+    } catch (e) {
+      if (e.code==='auth/user-not-found' && reset) return;
+      if (e.code==='auth/email-already-in-use') throw new Error('Попробуйте войти или выберите «Задать или восстановить пароль».');
+      if (e.code==='auth/weak-password') throw new Error('Выберите более сложный пароль.');
+      throw authError(e);
+    }
+  };
+
   window.portalPasswordLogin = async function (email,password) {
     var address = email.trim().toLowerCase();
     if (!isCorporateEmail(address)) throw new Error('Введите рабочую почту @' + domain);
     try {
       var result = await auth.signInWithEmailAndPassword(address,password);
       if (!isVerifiedAllowed(result.user)) {
-        await auth.signOut();
-        throw new Error('Подтвердите рабочую почту через вход по ссылке.');
+        try { await result.user.sendEmailVerification({url:window.location.origin+window.location.pathname}); }
+        finally { await auth.signOut(); }
+        throw new Error('Подтвердите адрес по ссылке в письме, затем войдите с паролем.');
       }
       clearSignInUrl();
       window.location.reload();
