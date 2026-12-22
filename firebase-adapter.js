@@ -1,5 +1,5 @@
 /* Firebase adapter for the existing portal application.
- * Sign-in is email link only: name@solotrade.ru → letter → open link, already signed in.
+ * Email-link sign-in requires email confirmation when no local address is available.
  */
 (function () {
   'use strict';
@@ -53,25 +53,11 @@
     if (code === 'auth/invalid-email') return new Error('Введите адрес вида имя@' + domain + '.');
     return new Error((e && e.message) || 'Не удалось войти.');
   }
-  function emailFromLocation() {
-    var params;
-    try { params = new URLSearchParams(window.location.search); } catch (e) { return ''; }
-    var direct = String(params.get('email') || '').trim().toLowerCase();
-    if (isCorporateEmail(direct)) return direct;
-    var cont = params.get('continueUrl') || '';
-    if (!cont) return '';
-    try {
-      var inner = new URL(cont);
-      var nested = String(inner.searchParams.get('email') || '').trim().toLowerCase();
-      if (isCorporateEmail(nested)) return nested;
-    } catch (e) {}
-    return '';
-  }
   function signInEmail() {
     var stored = '';
     try { stored = String(window.localStorage.getItem('portalEmailForSignIn') || '').trim().toLowerCase(); } catch (e) {}
     if (isCorporateEmail(stored)) return stored;
-    return emailFromLocation();
+    return '';
   }
   function clearSignInUrl() {
     if (window.history && window.history.replaceState) {
@@ -91,7 +77,7 @@
     if (!isCorporateEmail(trimmed) || trimmed.indexOf('@') !== trimmed.lastIndexOf('@')) {
       throw new Error('Введите адрес вида имя@' + domain + '.');
     }
-    var continueUrl = window.location.origin + window.location.pathname + '?signIn=1&email=' + encodeURIComponent(trimmed);
+    var continueUrl = window.location.origin + window.location.pathname + '?signIn=1';
     await auth.sendSignInLinkToEmail(trimmed, { url: continueUrl, handleCodeInApp: true });
     try { window.localStorage.setItem('portalEmailForSignIn', trimmed); } catch (e) {}
   };
