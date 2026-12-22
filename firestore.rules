@@ -11,6 +11,21 @@ service cloud.firestore {
       return admin() || (staff() && request.auth.token.email == 'viktoriya.gomzina@solotrade.ru');
     }
     function judge(uid) { return reviewer() && (admin() || request.auth.uid != uid); }
+    match /inboxes/{email}/cards/{card} {
+      allow read: if staff() && request.auth.token.email == email;
+      function approved(d) {
+        let r = getAfter(/databases/$(database)/documents/reviews/$(d.sender)).data.s[d.task];
+        let x = getAfter(/databases/$(database)/documents/subs/$(d.sender)).data.s[d.task];
+        return r.st == 'ok' && r.forTs == d.ts && x.ts == d.ts
+          && x.recipient == email && x.greeting == d.text
+          && (d.task == '2' ? d.image == x.img : d.image == '');
+      }
+      allow create, update: if judge(request.resource.data.sender)
+        && request.resource.data.task in ['2','7']
+        && card == request.resource.data.sender + '_' + request.resource.data.task
+        && request.resource.data.keys().hasOnly(['sender','name','task','text','image','ts','delivered'])
+        && approved(request.resource.data);
+    }
     match /roster/{doc} {
       allow read: if staff();
       allow write: if admin();

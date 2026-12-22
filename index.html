@@ -104,11 +104,11 @@ body{background:linear-gradient(180deg,var(--sky1),var(--bg) 55%) fixed}
 <header class="hero"><div><h1>Адвент-блистер 💊❄️</h1>
 <p class="sub">10 таблеток-заданий с 21 по 30 декабря, каждый день, включая выходные. Аркада, ачивки, рейтинг людей и отделов.</p><span class="ny" id="ny"></span></div><svg class="tree" viewBox="0 0 120 150" aria-hidden="true"><polygon points="60,18 14,70 106,70" fill="#1faa5a"/><polygon points="60,40 8,100 112,100" fill="#17934d"/><polygon points="60,66 2,132 118,132" fill="#117a3f"/><rect x="52" y="132" width="16" height="14" rx="2" fill="#8a4b1f"/><polygon class="star" points="60,2 64,12 75,12 66,19 70,30 60,23 50,30 54,19 45,12 56,12" fill="#ffdb4d"/><circle class="b" cx="48" cy="62" r="5" fill="#fc3f1d"/><circle class="b" cx="74" cy="84" r="5" fill="#ffdb4d"/><circle class="b" cx="34" cy="104" r="5" fill="#2d7bf4"/><circle class="b" cx="62" cy="108" r="5" fill="#fc3f1d"/><circle class="b" cx="90" cy="118" r="5" fill="#ffdb4d"/><circle class="b" cx="50" cy="124" r="5" fill="#2d7bf4"/><circle class="b" cx="68" cy="50" r="4" fill="#2d7bf4"/></svg></header>
 <div class="bar"><span id="nmw" style="flex:1 1 200px"></span><b id="sc">0</b><span id="mx" style="color:var(--mute)"></span><div class="meter"><i id="mt"></i></div></div><div id="sv" class="sv" role="status"></div>
-<nav id="nv"><button data-t="t-quest" class="on">💊 Квест</button><button data-t="t-game">🎮 Аркада</button><button data-t="lb">🏆 Рейтинг</button><button data-t="ach">🏅 Ачивки</button><button data-t="adm" id="tb-adm" hidden>⚙️ Админ</button></nav>
+<nav id="nv"><button data-t="t-quest" class="on">💊 Квест</button><button data-t="t-game">🎮 Аркада</button><button data-t="lb">🏆 Рейтинг</button><button data-t="ach">🏅 Ачивки</button><button data-t="gifts" id="gift-tab">💌 Мои поздравления</button><button data-t="adm" id="tb-adm" hidden>⚙️ Админ</button></nav>
 <div class="tab on" id="t-quest"><div class="strip" id="strip"></div>
 <div id="view"></div>
 <div class="fin" id="fin"></div></div>
-<section class="fin tab" id="lb"></section>
+<section class="fin tab" id="gifts">Загружаем поздравления…</section><section class="fin tab" id="lb"></section>
 <section class="fin tab" id="t-game"><h2>🐍 Змейка</h2><p class="m">Собирай 💊 и не врезайся. 10 очков дают ачивку, до 15 баллов уходят в рейтинг.</p><canvas id="cv" width="300" height="300" style="max-width:100%;border-radius:14px;background:#17133a;touch-action:none"></canvas><div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="go" id="sg">Играть</button><b>Счёт: <span id="sk">0</span></b><span id="ss" class="m"></span></div><div style="display:flex;gap:8px;margin-top:8px"><button class="lk" data-d="-1,0">◀</button><button class="lk" data-d="0,-1">▲</button><button class="lk" data-d="0,1">▼</button><button class="lk" data-d="1,0">▶</button></div>
 <h2 style="margin-top:26px">🧠 Мемори</h2><p class="m">Найди 6 пар. Победа даёт +10 баллов и ачивку.</p><div id="mg"></div><p><b id="mm"></b> <button class="lk" id="mn">Заново</button></p></section>
 <section class="fin tab" id="ach"></section>
@@ -132,7 +132,7 @@ Q(1,21,'Фарм-знания','Профи: язык фармацевта','АТ
 Форма «ретард» означает...|медленное высвобождение вещества|мгновенное растворение|наружное применение|Такие формы пьют реже
 Период полувыведения — время, за которое концентрация в крови...|снижается вдвое|удваивается|падает до нуля|Показатель помогает подбирать режим приёма
 1 мг — это сколько в микрограммах?|1000 мкг|100 мкг|10 000 мкг|Микрограмм — одна миллионная грамма`),
-A(2,22,'Команда','Новогодняя открытка','Тёплое слово коллеге ценится выше любой скидки.','Нарисуйте или составьте цифровую открытку через ИИ для коллеги из другого отдела. Отправьте руководителю того отдела или вручите лично, а здесь загрузите картинку и отметьте получателя.',['to',['Что написали на открытке',15],'img'],20),
+A(2,22,'Команда','Новогодняя открытка','Тёплое слово коллеге ценится выше любой скидки.','Нарисуйте или составьте цифровую открытку через ИИ для коллеги из другого отдела. Загрузите открытку, укажите коллегу и напишите поздравление.',['to',['Поздравление для коллеги',15],'img'],20),
 Q(3,23,'Логистика','Склад и GDP: уровень Pro','GDP — правила надлежащей дистрибьюторской практики: как мы храним и возим препараты.',`Карантинная зона на складе нужна для...|товара, ожидающего решения о качестве|новогодних украшений|отдыха паллет|Пока не решит отдел качества, продавать нельзя
 Код маркировки на упаковке лекарств в России — это...|уникальный двумерный код Data Matrix|штрихкод цены|QR на скидку|Он позволяет отследить путь упаковки
 Температурное отклонение при перевозке требует...|оценки влияния на качество отделом качества|пометки «ок»|ускорения доставки|Решение принимает ответственный по качеству
@@ -156,7 +156,7 @@ Q(6,26,'Закупки','Тендеры и закупки','Знание пра�
 Кредит-нота поставщика...|уменьшает задолженность покупателя|увеличивает долг|заменяет договор|Её согласование — повод для праздника
 Спецификация к договору поставки — это...|приложение со списком товара, ценой и количеством|рекламный буклет|паспорт склада|Без неё непонятно, что именно везём
 Заявку на тендер лучше подавать...|с запасом по времени|в последнюю секунду|после дедлайна|Сбои площадки случаются в самый неудобный момент`),
-A(7,27,'Команда','Комплимент дня','Искренний комплимент работает лучше любого бонуса.','Скажите комплимент коллеге из другого отдела (лично или в чате) и опишите, что сказали и как он отреагировал.',['to',['Что вы сказали и как отреагировал коллега',25]],15),
+A(7,27,'Команда','Комплимент дня','Искренний комплимент работает лучше любого бонуса.','Скажите комплимент коллеге из другого отдела (лично или в чате) и опишите, что сказали и как он отреагировал.',['to',['Комплимент для коллеги',10],['Как отреагировал коллега (только для проверки)',5]],15),
 A(8,28,'Комикс','Реплика для комикса','Лучшие реплики попадут в продолжение комикса.','Придумайте реплику для комикса «Тайный Санта в Солотрейд»: кто говорит и в какой ситуации.',[['Кто говорит и в какой ситуации',5],['Реплика',1]],10),
 Q(9,29,'Финал','Угадай фильм по эмодзи','Выберите фильм по подсказке из эмодзи.',`🎄🛁🧖‍♂️ Что это за фильм?|«Ирония судьбы, или С лёгким паром!»|«Иван Васильевич меняет профессию»|«Бриллиантовая рука»|«С лёгким паром!» — главный новогодний фильм страны
 🏰👑🕰️ Что это за фильм?|«Иван Васильевич меняет профессию»|«Ирония судьбы»|«Джентльмены удачи»|Царь Иван Грозный и управдом Бунша
@@ -194,8 +194,35 @@ $('fin').innerHTML='<h2>'+(all?'Блистер пуст! 🎉':'Итоги бу�
 function mix(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),v=a[i];a[i]=a[j];a[j]=v}return a}
 var curTask=0,subs={},reviews={},lastSig='';
 function dep(n){var p=(roster.people||[]).filter(function(q){return nk(q.n)==nk(n)})[0];return p&&p.d}
-function toSel(i){var a=(roster.people||[]).filter(function(p){return p.a&&nk(p.n)!=nk(st.n)});
-return a.length?'<select class="name" id="f'+i+'"><option value="">Выберите коллегу</option>'+a.map(function(p){return'<option>'+esc(p.n)+'</option>'}).join('')+'</select>':'<input class="name" id="f'+i+'" placeholder="Имя коллеги">'}
+var myAddress='';
+function officeMail(value){
+ var s=String(value||'').trim().toLowerCase();
+ return /^[a-z0-9._%+-]+@solotrade[.]ru$/.test(s)?s:''
+}
+function toSel(i){
+ var list=(roster.people||[]).filter(function(p){return p.a&&nk(p.n)!==nk(st.n)&&officeMail(p.e)!==myAddress});
+ return '<input class="name" id="f'+i+'" list="colleagues" placeholder="Имя коллеги" autocomplete="off"><datalist id="colleagues">'+list.map(function(p){return '<option value="'+esc(p.n)+'"></option>'}).join('')+'</datalist>'+
+ '<label class="m" for="recipient">Рабочая почта получателя</label><input class="name" type="email" id="recipient" placeholder="имя@solotrade.ru" autocomplete="off"><p class="m">Проверьте адрес. После одобрения коллега увидит ваше имя и поздравление в разделе «Мои поздравления».</p>'
+}
+function addressFor(name){
+ var list=(roster.people||[]).filter(function(p){return p.a&&nk(p.n)===nk(name)});
+ return list.length===1?officeMail(list[0].e):''
+}
+function giftData(t,x,u,name){
+ if(![2,7].includes(t.id)||!officeMail(x.recipient)||!x.greeting)return null;
+ return {sender:u,name:name,task:String(t.id),text:x.greeting,image:t.id===2?x.img||'':'',ts:x.ts,delivered:firebase.firestore.FieldValue.serverTimestamp()}
+}
+function watchGifts(){
+ var box=$('gifts'),button=$('gift-tab');
+ DB.collection('inboxes/'+myAddress+'/cards').onSnapshot(function(snapshot){
+  var cards=snapshot.docs.map(function(d){return d.data()}).sort(function(a,b){return (b.delivered?.seconds||0)-(a.delivered?.seconds||0)});
+  button.textContent='💌 Мои поздравления'+(cards.length?' · '+cards.length:'');
+  box.innerHTML='<h2>💌 Мои поздравления</h2>'+(cards.length?cards.map(function(c){
+   var photo=/^data:image\/jpeg;base64,/.test(c.image||'')?'<img loading="lazy" style="width:100%;border-radius:16px" src="'+esc(c.image)+'" alt="Новогодняя открытка"><p><a download="card.jpg" href="'+esc(c.image)+'">Скачать открытку</a></p>':'';
+   return '<article class="rvi"><h3>'+(c.task==='2'?'🎄 Открытка':'💛 Комплимент')+' от '+esc(c.name)+'</h3><p>'+esc(c.text)+'</p>'+photo+'</article>'
+  }).join(''):'<p>Здесь появятся открытки и комплименты от коллег после проверки организатором.</p>')
+ },function(){box.textContent='Не удалось загрузить поздравления. Обновите страницу.'})
+}
 function aform(t,id,done){var sb=((subs[UID]||{}).s||{})[id],rw=((reviews[UID]||{}).s||{})[id]||{},h='<p><b>'+t.q+'</b></p>';
 if(!DB||!UID)return h+'<p class="m">Отправка заданий работает на опубликованной странице, открытой из аккаунта организации.</p>';
 if(id==8 && st.r[id]<t.p)done=false;
@@ -219,9 +246,16 @@ async function cardImage(file){
   throw Error('image')
  }finally{bitmap.close()}
 }
-function abind(t){var b=$('sb');if(!b)return;b.onclick=async function(){var m=$('sm'),o={},img=null,bad='';
+function abind(t){
+ if($('recipient'))$('f0').oninput=function(){$('recipient').value=addressFor(this.value)};
+ var b=$('sb');if(!b)return;b.onclick=async function(){var m=$('sm'),o={},img=null,bad='';
 for(var i=0;i<t.f.length&&!bad;i++){var f=t.f[i];
-if(f=='to'){var v=$('f'+i).value.trim();if(!v)bad='Выберите получателя.';else if(nk(v)==nk(st.n))bad='Нельзя отправлять самому себе.';else if(dep(st.n)&&dep(v)&&dep(st.n)==dep(v))bad='Нужен коллега из другого отдела.';else o.to=v}
+if(f=='to'){var v=$('f'+i).value.trim();if(!v)bad='Выберите получателя.';else if(nk(v)==nk(st.n))bad='Нельзя отправлять самому себе.';else if(dep(st.n)&&dep(v)&&dep(st.n)==dep(v))bad='Нужен коллега из другого отдела.';else{
+  o.to=v;o.recipient=officeMail($('recipient').value);
+  if(!o.recipient)bad='Введите рабочую почту коллеги @solotrade.ru.';
+  else if(o.recipient===myAddress)bad='Укажите почту другого сотрудника.';
+  else if(addressFor(v)&&addressFor(v)!==o.recipient)bad='Имя и почта не совпадают со списком сотрудников.'
+ }}
 else if(f=='img'){var fl=$('f'+i).files[0];if(!fl||!/^image\//.test(fl.type))bad='Загрузите картинку.';else if(fl.size>8e6)bad='Файл больше 8 МБ.';else img=fl}
 else{var w=$('f'+i).value.trim();if(w.length<f[1])bad='«'+f[0]+'»: минимум '+f[1]+' символов.';else if(/вылеч|излеч|гаранти|100 ?%/i.test(w))bad='Без обещаний «вылечит» и гарантий, пожалуйста.';else(o.t=o.t||[]).push({0:f[0],1:w})}}
 if(!bad&&!st.n)bad='Имя не определилось из профиля. Войдите по ссылке из письма на адрес @solotrade.ru.';
@@ -229,6 +263,7 @@ if(bad){m.textContent=bad;m.className='fb b';return}
 b.disabled=true;m.className='fb';m.textContent='Отправляю…';
 try{
  if(img)o.img=await cardImage(img);
+ if(o.recipient)o.greeting=o.t[0][1];
  o.author=st.n;o.st='p';o.ts=Date.now();
  await DB.doc('subs/'+UID).set({s:{[t.id]:o}},{mergeFields:['s.'+t.id]});
  toast('Ответ сохранён и передан на проверку')
@@ -314,7 +349,7 @@ function renderQueue(){
   var {u,t,x,r,status,name,email,key}=row;
   if(status!==filter||(task&&task!=t.id)||!(name+' '+email).toLowerCase().includes(query))return '';
   var h='<article class="rvi" data-index="'+i+'"><b>'+esc(name)+'</b> · '+esc(email)+'<p>'+t.d+' декабря · '+esc(t.t)+' · '+t.p+' б.</p><small>'+esc(new Date(x.ts).toLocaleString('ru-RU'))+'</small>';
-  if(x.to)h+='<p>Кому: '+esc(x.to)+'</p>';
+  if(x.to)h+='<p>Кому: '+esc(x.to)+(x.recipient?' · '+esc(x.recipient):' · без адреса, доставка недоступна')+'</p>';
   (Array.isArray(x.t)?x.t:[]).forEach(function(f){if(f)h+='<p><b>'+esc(f[0])+'</b><br>'+esc(f[1])+'</p>'});
   if(/^data:image\/jpeg;base64,|^https:\/\/firebasestorage\.googleapis\.com\//.test(x.img||''))h+='<button data-act="zoom" class="lk"><img loading="lazy" src="'+esc(x.img)+'" alt="Увеличить открытку" style="max-width:100%;max-height:200px"></button><p><a download="card.jpg" target="_blank" rel="noopener" href="'+esc(x.img)+'">Скачать открытку</a></p>';
   if(status!=='p')h+='<p>'+(status==='ok'?'✅ Принято':'↩ Возвращено')+' · '+esc(new Date(r.ts).toLocaleString('ru-RU'))+' '+esc(r.by||'')+'</p><p>'+esc(r.cm||'')+'</p>';
@@ -340,6 +375,8 @@ $('rv').onclick=async function(e){
    var snap=await tx.get(db.doc('subs/'+u)),decision=await tx.get(ref);
    var current=snap.exists&&(snap.data().s||{})[id],previous=decision.exists&&(decision.data().s||{})[id];
    if(!current||current.ts!==x.ts||statusOf(current,previous)!=='p')throw Error('changed');
+   var gift=action==='ok'?giftData(t,current,u,row.name):null;
+   if(gift)tx.set(db.doc('inboxes/'+officeMail(current.recipient)+'/cards/'+u+'_'+id),gift);
    var result={st:action,ts:Date.now(),forTs:x.ts,cm:cm,by:firebase.auth().currentUser.email};
    result.answers=(x.t||[]).slice(0,8).map(function(f){return {0:String(f[0]).slice(0,100),1:String(f[1]).slice(0,3000)}});
    var update={s:{[id]:result}};
@@ -513,7 +550,7 @@ var before=(st.ach||[]).slice();st.ach=before.concat((d.ach||[]).filter(function
 try{localStorage.setItem('adv26_'+UID,JSON.stringify(st))}catch(e){}}}catch(e){saveReason=e.code||'unknown';SAVE='err';saveUI()}
 cloudReady=true;
 $('portal-login').style.display='none';
-nameUI();draw();tools();sync();
+myAddress=em;watchGifts();nameUI();draw();tools();sync();
 if(!demo){var nx=T.filter(function(t){return open(t)&&st.r[t.id]===undefined})[0];if(nx)show(nx.id)}
 else if(ch){var nxA=T.filter(function(t){return st.r[t.id]===undefined})[0];if(nxA)show(nxA.id)}
 var er=function(e){if(CAN_REVIEW)$('rv').textContent='Ошибка загрузки ответов: '+e.code};
