@@ -323,6 +323,7 @@ function watchGifts(){
 function aform(t,id,done){var sb=((subs[UID]||{}).s||{})[id],rw=((reviews[UID]||{}).s||{})[id]||{},h='<p><b>'+t.q+'</b></p>';
 if(!DB||!UID)return h+'<p class="m">Отправка заданий работает на опубликованной странице, открытой из аккаунта организации.</p>';
 if(id==8 && st.r[id]<t.p)done=false;
+if(st.scoreEpoch){if(sb&&sb.ts<=st.scoreEpoch)sb=null;if(!(rw.ts>st.scoreEpoch))rw={}}
 if(sb&&statusOf(sb,rw)==='p')rw={};
 if(done||rw.st=='ok')h+='<div class="fb g">✅ Принято! +'+t.p+' баллов.</div>'+(rw.cm?'<p>'+esc(rw.cm)+'</p>':'');
 else if(sb&&!rw.st)h+='<div class="fb">⏳ Ответ на проверке. Баллы придут после подтверждения.</div>';
@@ -388,7 +389,7 @@ V.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){var ok=b.dat
 if(t.k=='a')abind(t);
 if(scroll)V.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
 $('strip').querySelectorAll('.pill').forEach(function(p){p.classList.toggle('open',p.dataset.i==id)})}
-function sapply(){var m=(reviews[UID]||{}).s||{},sb=(subs[UID]||{}).s||{},ch=0,sig='';Object.keys(m).forEach(function(k){sig+=k+m[k].st+(m[k].ts||'');var t=T.filter(function(x){return x.id==k})[0];if(t&&t.k=='a'&&m[k].st=='ok'&&(st.r[k]===undefined||st.r[k]<t.p)){st.r[k]=t.p;ch=1;toast(t.t+': принято, +'+t.p+' баллов')}});Object.keys(sb).forEach(function(k){sig+='s'+k+sb[k].ts});
+function sapply(){var m=(reviews[UID]||{}).s||{},sb=(subs[UID]||{}).s||{},ch=0,sig='';Object.keys(m).forEach(function(k){sig+=k+m[k].st+(m[k].ts||'');var t=T.filter(function(x){return x.id==k})[0];if(t&&t.k=='a'&&m[k].st=='ok'&&(!st.scoreEpoch||m[k].ts>st.scoreEpoch)&&(st.r[k]===undefined||st.r[k]<t.p)){st.r[k]=t.p;ch=1;toast(t.t+': принято, +'+t.p+' баллов')}});Object.keys(sb).forEach(function(k){sig+='s'+k+sb[k].ts});
 if(ch){save();draw()}
 if(sig!==lastSig){lastSig=sig;
 Object.keys(m).forEach(function(k){
@@ -403,10 +404,16 @@ function statusOf(x,r){
  if(!r || (r.forTs!=null ? r.forTs!==x.ts : r.ts<x.ts))return 'p';
  return r.st==='ok'||r.st==='no'?r.st:'p'
 }
+// A reset keeps the opening quiz and archives earlier progress and decisions.
+function activeScore(p){
+ if(!p.scoreResetAt||p.scoreEpoch===p.scoreResetAt)return p;
+ return {total:8,n:1,r:{1:8},awards:p.awards,scoreResetAt:p.scoreResetAt}
+}
 function ranked(p){
+ p=activeScore(p);
  var total=p.total||0,n=p.n||0;
  T.forEach(function(t){
-  if(t.k!=='a'||!p.awards||p.awards[t.id]!==true)return;
+  if(t.k!=='a'||!p.awards||!(Number(p.awards[t.id])>(p.scoreResetAt||0)))return;
   var old=(p.r||{})[t.id];
   if(old===undefined)n++;
   total+=Math.max(0,t.p-(Number(old)||0))
@@ -479,7 +486,7 @@ $('rv').onclick=async function(e){
    var update={s:{[id]:result}};
    if(previous)update.history=firebase.firestore.FieldValue.arrayUnion(Object.assign({},previous,{id:id}));
    tx.set(ref,update,{merge:true});
-   if(action==='ok')tx.set(db.doc('players/'+u),{awards:{[id]:true}},{merge:true})
+   if(action==='ok')tx.set(db.doc('players/'+u),{awards:{[id]:result.ts}},{merge:true})
   });
   delete notes[key];toast(action==='ok'?'Задание принято':'Возвращено на доработку')
  }catch(err){b.disabled=false;toast(err.message==='changed'?'Ответ уже изменился. Обновите список.':'Решение не сохранено. Повторите попытку.')}
@@ -551,8 +558,8 @@ function sync(attempt){
  SAVE='pending';saveUI();
  tk=setTimeout(async function(){
    try{
-     var data={total:tot(),n:Object.keys(st.r).length,r:st.r,p:st.p||{},g:st.g||{},ach:st.ach||[],name:st.n||'',ts:Date.now()};
-     await DB.doc('players/'+UID).set(JSON.parse(JSON.stringify(data)),{merge:true});
+     var data={scoreEpoch:st.scoreEpoch||0,total:tot(),n:Object.keys(st.r).length,r:st.r,p:st.p||{},g:st.g||{},ach:st.ach||[],name:st.n||'',ts:Date.now()};
+     await DB.doc('players/'+UID).set(JSON.parse(JSON.stringify(data)),st.scoreEpoch?{mergeFields:Object.keys(data)}:{merge:true});
      if(version!==saveVersion)return;
      SAVE='ok'
    }catch(e){
@@ -579,7 +586,7 @@ function nk(s){return String(s||'').toLowerCase().replace(/ё/g,'е').split(/\s+
 async function lb(){var R=roster.people||[],dm={},am={};R.forEach(function(p){var k=nk(p.n);dm[k]=p.d;am[k]=p.a});
 var ids=Object.keys(players||{});
 try{if(U&&ids.length){var ps=await U.profiles(ids);ids.forEach(function(i){NAMES[i]=employeeName(ps[i])})}}catch(e){}
-var a=ids.map(function(k){var p=players[k],score=ranked(p);return{id:k,name:NAMES[k]||'Участник',total:score.total,n:score.n,ach:p.ach||[]}}).filter(function(p){var k=nk(p.name);return!(k in am)||am[k]}).sort(function(x,y){return y.total-x.total||y.n-x.n});LB=a;
+var a=ids.map(function(k){var p=players[k],score=ranked(p);return{id:k,name:NAMES[k]||'Участник',total:score.total,n:score.n,ach:activeScore(p).ach||[]}}).filter(function(p){var k=nk(p.name);return!(k in am)||am[k]}).sort(function(x,y){return y.total-x.total||y.n-x.n});LB=a;
 var h='<h2>🏆 Рейтинг</h2>';
 if(!DB)h+='<p class="m">Рейтинг берётся из общей базы и доступен после входа по ссылке на почту @solotrade.ru.</p>';
 else if(LBERR)h+='<p class="m">Не удалось прочитать рейтинг из базы. Обновите страницу.</p>';
@@ -660,7 +667,10 @@ DB=await portalApi.use('db');A=await portalApi.use('assets');
 if(!DB){showLogin('База данных недоступна.');return}
 try{if(U&&(await U.can('data.write'))===false){SAVE='ro';saveUI()}}catch(e){}
 var ch=0;
-try{var s0=await DB.doc('players/'+UID).get();if(s0.exists){var d=s0.data();
+try{var s0=await DB.doc('players/'+UID).get();if(s0.exists){var d=activeScore(s0.data());
+if(d.scoreResetAt&&st.scoreEpoch!==d.scoreResetAt){
+ st={n:st.n,r:{},scoreEpoch:d.scoreResetAt};ch=1
+}
 if(d.r)Object.keys(d.r).forEach(function(k){var rv=+d.r[k];if(st.r[k]===undefined||(+st.r[k]<rv)){st.r[k]=d.r[k];ch=1}});
 st.p=st.p||{};if(d.p)Object.keys(d.p).forEach(function(k){if(st.r[k]===undefined&&(!st.p[k]||st.p[k].length<(d.p[k]||[]).length)){st.p[k]=d.p[k];ch=1}});
 if(d.g){st.g=st.g||{};if((d.g.snake||0)>(st.g.snake||0)){st.g.snake=d.g.snake;ch=1}if(d.g.mem&&(!st.g.mem||d.g.mem<st.g.mem)){st.g.mem=d.g.mem;ch=1}}
