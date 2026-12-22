@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8">
+<html lang="ru"><head>
+<meta name="referrer" content="no-referrer"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#9fd3ff" id="theme-color">
@@ -176,7 +177,7 @@ nav button[hidden],[hidden]{display:none!important}
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <script defer src="./firebase-config.js"></script>
-<script defer src="./firebase-adapter.js?v=4"></script>
+<script defer src="./firebase-adapter.js?v=5"></script>
 </head><body>
 <div id="portal-login"><div class="panel"><label class="theme">Тема <select aria-label="Тема оформления" class="theme-pick"><option value="auto">Как на устройстве</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label><h2>🎄 Новогодний портал</h2><div id="portal-login-fields" hidden><p>Войдите с рабочей почтой @solotrade.ru.</p><form id="portal-email-form"><input id="portal-email" class="name" type="email" inputmode="email" name="username" autocapitalize="none" spellcheck="false" autocomplete="username" placeholder="имя@solotrade.ru" required><input id="portal-password" name="password" class="name" type="password" placeholder="Пароль портала" autocomplete="current-password" required><label id="show-pw-label" style="display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer"><input id="show-pw" style="width:20px;height:20px;margin:0" type="checkbox">Показать пароль</label><button id="portal-email-btn" type="submit">Войти</button></form>
 <div id="login-actions"><button type="button" data-mode="create">Первый вход · создать пароль</button>
