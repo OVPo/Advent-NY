@@ -1,14 +1,37 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#9fd3ff" id="theme-color">
+<script>
+(function(){
+ var mq=window.matchMedia('(prefers-color-scheme: dark)'),mode='auto';
+ try{mode=localStorage.getItem('advent.theme')||'auto'}catch(e){}
+ function apply(){
+  if(!['auto','dark','light'].includes(mode))mode='auto';
+  var dark=mode==='auto'?mq.matches:mode==='dark';
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  document.getElementById('theme-color').content=dark?'#080f22':'#9fd3ff';
+  document.querySelectorAll('.theme-pick').forEach(function(el){el.value=mode})
+ }
+ apply();
+ if(mq.addEventListener)mq.addEventListener('change',apply);else if(mq.addListener)mq.addListener(apply);
+ window.addEventListener('pageshow',apply);
+ document.addEventListener('visibilitychange',apply);
+ document.addEventListener('change',function(e){
+  if(!e.target.matches('.theme-pick'))return;
+  mode=e.target.value;try{localStorage.setItem('advent.theme',mode)}catch(err){}
+  apply()
+ });
+ window.refreshAdventTheme=apply
+})();
+</script>
 <title>Новогодний портал</title>
 <meta name="claude:search" content="Новогодний адвент-блистер: 10 ежедневных заданий-таблеток с 21 по 30 декабря, квизы и творческие задания, аркада (змейка и мемори), ачивки и рейтинг людей и отделов. Яркое новогоднее оформление с ёлкой, гирляндой и снегом, похоже на адвент-календарь.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Manrope:wght@400;600;800&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Manrope:wght@400;600;800&display=swap">
 <style>
 :root{--bg:#dff0ff;--card:#fff;--ink:#14213d;--mute:#4f5f80;--pill:#fc3f1d;--mint:#2fd4a0;--vio:#d92d16;--foil:#ffe9a8;--ok:#0e9f73;--bad:#d6264a;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a3d;--card:#1a2750;--ink:#f4f6ff;--mute:#a7b4e6;--foil:#2d3c78;--ok:#3ee0b0;--bad:#ff7a96;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e1a3d;--card:#1a2750;--ink:#f4f6ff;--mute:#a7b4e6;--foil:#2d3c78;--ok:#3ee0b0;--bad:#ff7a96;color-scheme:dark}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif}
 main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
@@ -63,8 +86,6 @@ nav{display:flex;gap:6px;overflow-x:auto;margin:0 0 16px;padding-bottom:4px}nav 
 .toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--vio);color:#fff;padding:10px 18px;border-radius:99px;font-weight:800;z-index:20}
 
 :root{--sky1:#9fd3ff}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky1:#050b22}}
-:root[data-theme="dark"]{--sky1:#050b22}
 body{background:linear-gradient(180deg,var(--sky1),var(--bg) 55%) fixed}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
 .gar{display:flex;justify-content:space-between;margin:0 -8px 8px;height:22px;border-bottom:2px solid rgba(0,0,0,.25);border-radius:0 0 50% 50%/0 0 14px 14px}
@@ -90,18 +111,76 @@ body{background:linear-gradient(180deg,var(--sky1),var(--bg) 55%) fixed}
 #portal-login button{font:800 16px Manrope,sans-serif;background:var(--vio);color:#fff;border:0;border-radius:14px;padding:13px 20px;cursor:pointer;width:100%}
 #portal-login p{color:var(--mute)}
 #portal-login input{width:100%;margin:10px 0}
+
+:root{color-scheme:light;--accent:#ae2714;--ok:#006849;--field:var(--card);background:var(--bg)}
+:root[data-theme=dark]{color-scheme:dark;--sky1:#080f22;--bg:#10192d;--card:#1c2943;--ink:#f5f7ff;--mute:#c1cee7;--foil:#344866;--ok:#67e7bb;--bad:#ff9daf;--accent:#ff9c82;--field:#121e35;--vio:#c6321e}
+body{min-height:100vh;min-height:100dvh;overflow-wrap:anywhere}
+main{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+.hero>div,.bar>*,.lb li b,.rvi,select,input,textarea,.task,.fin{min-width:0;max-width:100%}
+.hero h1{color:var(--ink);background:none;line-height:1.16}
+.bar b,.lb li i,#login-mode{color:var(--accent)!important}
+.theme{display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:14px;font-weight:700;color:var(--ink);margin:0 0 12px}
+select,input.name,textarea,dialog{background:var(--field);color:var(--ink);font:inherit;font-size:16px;border:2px solid var(--foil);border-radius:12px;padding:9px}
+input::placeholder,textarea::placeholder{color:var(--mute);opacity:1}
+button,select,input,textarea{touch-action:manipulation}
+button,select,.lk,#tools button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.theme select{width:auto;font-weight:600}
+#portal-login{overflow-y:auto;align-items:flex-start;overscroll-behavior:contain;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+#portal-login .panel{margin:auto;min-width:0}
+#portal-login h2{font-size:clamp(18px,5vw,24px)}
+#portal-login p{margin:12px 0}
+#portal-login input{margin:5px 0 12px}
+#portal-login button{padding:12px}
+nav{flex-wrap:wrap;overflow:visible}
+nav button{flex:1 1 auto;padding:9px 11px}
+nav button[hidden],[hidden]{display:none!important}
+#review-task,#review-state{flex:1 1 200px}
+.rvi input{margin-block:12px}.rvi button{margin-block:4px}
+#preview-card{max-width:96vw;padding:10px}
+.toast{width:max-content;max-width:92vw;text-align:center;border-radius:20px}
+:root[data-theme=dark] .lb li.me{background:#3a4659}
+:root[data-theme=dark] .pill:disabled{background:#455574}
+:root[data-theme=dark] .ach{opacity:.75}
+:root[data-theme=dark] a{color:#99ceff}
+:root[data-theme=dark] a.go{color:white}
+@media(max-width:600px){
+ body{background-attachment:scroll}
+ main{padding-block:8px 36px}
+ .gar{margin-bottom:5px}
+ .hero{position:relative;display:block}
+ .hero h1{font-size:clamp(20px,5.8vw,32px);max-width:calc(100% - 65px);margin-bottom:14px}
+ .tree{position:absolute;right:0;top:-9px;width:60px}
+ .sub{font-size:15px;margin-bottom:10px}
+ .bar{gap:6px 10px;padding:10px 12px}
+ #nmw{flex-basis:100%!important}
+ .strip{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 8px;padding:16px 10px;border-radius:20px;margin-bottom:16px}
+ .pill,.cd{min-width:0;padding:0;width:100%;font-size:clamp(15px,4vw,20px)}
+ .pill.open{outline-width:3px;outline-offset:1px}
+ .cd{font-size:24px}
+ .task,.fin{padding:16px 14px;border-radius:18px}
+ .task h2,.fin h2{font-size:clamp(17px,5vw,21px);line-height:1.25}
+ .ag{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ach{padding:8px}
+ .lb li{gap:6px}
+ .go,#tools button{width:100%}
+ nav button{padding:8px 10px}
+ #portal-login .panel{padding:18px}
+ .theme{margin-bottom:14px}
+ #mg{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-height:500px){#portal-login .panel{padding:14px}.theme{margin-bottom:5px}#portal-login p{margin:6px 0}}
 </style>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
-<script src="./firebase-config.js"></script>
-<script src="./firebase-adapter.js?v=3"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<script defer src="./firebase-config.js"></script>
+<script defer src="./firebase-adapter.js?v=3"></script>
 </head><body>
-<div id="portal-login"><div class="panel"><h2>🎄 Новогодний портал</h2><div id="portal-login-fields" hidden><p>Войдите с рабочей почтой @solotrade.ru.</p><form id="portal-email-form"><input id="portal-email" class="name" type="email" inputmode="email" autocomplete="email" placeholder="имя@solotrade.ru" required><input hidden disabled id="portal-password" class="name" type="password" placeholder="Пароль портала" autocomplete="current-password" required><button id="portal-email-btn" type="submit">Получить ссылку для входа</button></form><button type="button" id="login-mode" style="background:transparent;color:var(--vio)">Войти с паролем</button></div><p role="status" id="portal-login-error">Проверяем вход…</p></div></div>
+<div id="portal-login"><div class="panel"><label class="theme">Тема <select aria-label="Тема оформления" class="theme-pick"><option value="auto">Как на устройстве</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label><h2>🎄 Новогодний портал</h2><div id="portal-login-fields" hidden><p>Войдите с рабочей почтой @solotrade.ru.</p><form id="portal-email-form"><input id="portal-email" class="name" type="email" inputmode="email" autocomplete="email" placeholder="имя@solotrade.ru" required><input hidden disabled id="portal-password" class="name" type="password" placeholder="Пароль портала" autocomplete="current-password" required><button id="portal-email-btn" type="submit">Получить ссылку для входа</button></form><button type="button" id="login-mode" style="background:transparent;color:var(--vio)">Войти с паролем</button></div><p role="status" id="portal-login-error">Проверяем вход…</p></div></div>
 <canvas id="snow" aria-hidden="true"></canvas><main>
 <div class="gar" id="gar" aria-hidden="true"></div>
-<header class="hero"><div><h1>Адвент-блистер 💊❄️</h1>
+<label class="theme">Тема <select aria-label="Тема оформления" class="theme-pick"><option value="auto">Как на устройстве</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label><header class="hero"><div><h1>Адвент-блистер 💊❄️</h1>
 <p class="sub">10 таблеток-заданий с 21 по 30 декабря, каждый день, включая выходные. Аркада, ачивки, рейтинг людей и отделов.</p><span class="ny" id="ny"></span></div><svg class="tree" viewBox="0 0 120 150" aria-hidden="true"><polygon points="60,18 14,70 106,70" fill="#1faa5a"/><polygon points="60,40 8,100 112,100" fill="#17934d"/><polygon points="60,66 2,132 118,132" fill="#117a3f"/><rect x="52" y="132" width="16" height="14" rx="2" fill="#8a4b1f"/><polygon class="star" points="60,2 64,12 75,12 66,19 70,30 60,23 50,30 54,19 45,12 56,12" fill="#ffdb4d"/><circle class="b" cx="48" cy="62" r="5" fill="#fc3f1d"/><circle class="b" cx="74" cy="84" r="5" fill="#ffdb4d"/><circle class="b" cx="34" cy="104" r="5" fill="#2d7bf4"/><circle class="b" cx="62" cy="108" r="5" fill="#fc3f1d"/><circle class="b" cx="90" cy="118" r="5" fill="#ffdb4d"/><circle class="b" cx="50" cy="124" r="5" fill="#2d7bf4"/><circle class="b" cx="68" cy="50" r="4" fill="#2d7bf4"/></svg></header>
 <div class="bar"><span id="nmw" style="flex:1 1 200px"></span><b id="sc">0</b><span id="mx" style="color:var(--mute)"></span><div class="meter"><i id="mt"></i></div></div><div id="sv" class="sv" role="status"></div>
 <nav id="nv"><button data-t="t-quest" class="on">💊 Квест</button><button data-t="t-game">🎮 Аркада</button><button data-t="lb">🏆 Рейтинг</button><button data-t="ach">🏅 Ачивки</button><button data-t="gifts" id="gift-tab">💌 Мои поздравления</button><button data-t="adm" id="tb-adm" hidden>⚙️ Админ</button></nav>
@@ -121,6 +200,7 @@ body{background:linear-gradient(180deg,var(--sky1),var(--bg) 55%) fixed}
 <div id="owner-tools" hidden><h2>Управление календарём</h2><p class="m">Загрузите сотрудников: по строке «Фамилия Имя;Отдел;1;email» (1 активен, 0 нет, email по желанию). Новый список заменяет прежний. Неактивные не попадают в рейтинг. Список нужен для зачёта отделов, а имя участника берётся из его профиля.</p><textarea id="rt" rows="6" placeholder="Иванов Иван;Продажи;1;ivanov@company.ru"></textarea><input type="file" id="rf" accept=".csv,.txt" style="display:block;margin:8px 0"><button class="go" id="ru">Загрузить список</button><div class="fb" id="rm"></div><div id="ra" style="margin-top:12px"></div><div id="tools"></div></div></section>
 </main>
 <script>
+window.refreshAdventTheme();
 var Q=function(id,d,tag,t,learn,qs){qs=qs.split('\n');return{id:id,d:d,k:'q',tag:tag,t:t,learn:learn,qs:qs,p:qs.length}};
 var A=function(id,d,tag,t,learn,q,f,p){return{id:id,d:d,k:'a',tag:tag,t:t,learn:learn,q:q,f:f,p:p}};
 var T=[
@@ -268,7 +348,7 @@ try{
  await DB.doc('subs/'+UID).set({s:{[t.id]:o}},{mergeFields:['s.'+t.id]});
  toast('Ответ сохранён и передан на проверку')
 }catch(e){m.textContent='Не удалось сохранить ответ. Проверьте файл и подключение.';m.className='fb b';b.disabled=false;toast('Ответ не сохранён. Повторите попытку.')}}}
-function show(id){curTask=id;
+function show(id,scroll){curTask=id;
 var t=T.filter(function(x){return x.id==id})[0],done=st.r[id]!==undefined,V=$('view');
 var h='<div class="task"><span class="tag">'+t.d+' декабря · '+t.tag+'</span><h2>'+t.t+'</h2><div class="learn">💡 '+t.learn+'</div>';
 st.p=st.p||{};var pr=t.k=='q'?(st.p[id]=st.p[id]||[]):[],n=t.qs?t.qs.length:0;
@@ -287,9 +367,9 @@ V.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){var ok=b.dat
  V.querySelectorAll('.opt').forEach(function(o){o.disabled=true;if(o.dataset.c=='1')o.classList.add('good')});if(!ok)b.classList.add('bad');
  pr.push(ok?1:0);var last=pr.length==n;if(last)st.r[id]=pr.reduce(function(a,c){return a+c},0);save();
  $('fb').innerHTML='<div class="fb '+(ok?'g':'b')+'">'+(ok?'Верно! ':'Мимо. ')+t.qs[i].split('|')[4]+'</div><button class="go" id="nx" style="margin-top:12px">'+(last?'Узнать результат':'Дальше')+'</button>';
- $('nx').onclick=function(){if(last)draw();show(id)};$('nx').focus()}});
+ $('nx').onclick=function(){if(last)draw();show(id,true)};$('nx').focus()}});
 if(t.k=='a')abind(t);
-V.scrollIntoView({behavior:'smooth',block:'nearest'});
+if(scroll)V.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
 $('strip').querySelectorAll('.pill').forEach(function(p){p.classList.toggle('open',p.dataset.i==id)})}
 function sapply(){var m=(reviews[UID]||{}).s||{},sb=(subs[UID]||{}).s||{},ch=0,sig='';Object.keys(m).forEach(function(k){sig+=k+m[k].st+(m[k].ts||'');var t=T.filter(function(x){return x.id==k})[0];if(t&&t.k=='a'&&m[k].st=='ok'&&(st.r[k]===undefined||st.r[k]<t.p)){st.r[k]=t.p;ch=1;toast(t.t+': принято, +'+t.p+' баллов')}});Object.keys(sb).forEach(function(k){sig+='s'+k+sb[k].ts});
 if(ch){save();draw()}
@@ -387,7 +467,7 @@ $('rv').onclick=async function(e){
   delete notes[key];toast(action==='ok'?'Задание принято':'Возвращено на доработку')
  }catch(err){b.disabled=false;toast(err.message==='changed'?'Ответ уже изменился. Обновите список.':'Решение не сохранено. Повторите попытку.')}
 };
-$('strip').onclick=function(e){var b=e.target.closest('.pill');if(b&&!b.disabled)show(b.dataset.i)};
+$('strip').onclick=function(e){var b=e.target.closest('.pill');if(b&&!b.disabled)show(b.dataset.i,true)};
 
 var ADM=false,roster={people:[]},SKS=null;try{roster=JSON.parse(localStorage.getItem('advros'))||roster}catch(e){}
 var AC=[['hi','🎄','Я в игре','Выбери себя в списке',function(){return!!st.n}],
@@ -525,7 +605,7 @@ function bindLogin(){
  }}
 function watchOwn(col,bag){
  DB.doc(col+'/'+UID).onSnapshot(function(snap){bag[UID]=snap.exists?snap.data():undefined;if(!snap.exists)delete bag[UID];sapply();rv()},function(){})}
-(async function(){try{
+document.addEventListener('DOMContentLoaded',async function(){try{
 bindLogin();
 if(window.portalSigningIn)$('portal-login-error').textContent='Проверяем ссылку…';
 if(!window.portalApi){showLogin('Не удалось подключить Firebase. Обновите страницу.');nameUI();return}
@@ -562,13 +642,13 @@ if(CAN_REVIEW){
 }else{
  watchOwn('subs',subs);watchOwn('reviews',reviews);
 }
-}catch(e){if(UID){$('portal-login').style.display='none';$('sv').textContent='Ошибка загрузки портала: '+e.message}else showLogin(e.message||String(e));nameUI()}})();
+}catch(e){if(UID){$('portal-login').style.display='none';$('sv').textContent='Ошибка загрузки портала: '+e.message}else showLogin(e.message||String(e));nameUI()}});
 /* Новогоднее оформление: гирлянда, обратный отсчёт, снег */
 (function(){var g=$('gar'),C=['#fc3f1d','#ffdb4d','#2d7bf4','#2fd4a0'],h='';for(var i=0;i<26;i++)h+='<i style="--c:'+C[i%4]+';animation-delay:'+(i%5*.3)+'s"></i>';g.innerHTML=h;
 var dl=Math.ceil((new Date(2027,0,1)-new Date())/864e5);$('ny').textContent=dl>0?'🎄 До Нового года: '+dl+' дн.':'🎆 С Новым годом!';
 var cv=$('snow'),x=cv.getContext('2d'),W,H,F=[],rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener('resize',rs);
-for(var i=0;i<(rm?0:110);i++)F.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3.2,s:.4+Math.random()*1.1,w:Math.random()*6.28});
-function f(){x.clearRect(0,0,W,H);x.shadowColor='rgba(70,120,210,.55)';x.shadowBlur=4;x.fillStyle='rgba(255,255,255,.93)';F.forEach(function(p){p.y+=p.s;p.w+=.012;p.x+=Math.sin(p.w)*.6+.15;if(p.y>H+5){p.y=-5;p.x=Math.random()*W}if(p.x>W+5)p.x=-5;x.beginPath();x.arc(p.x,p.y,p.r,0,6.28);x.fill()});requestAnimationFrame(f)}
-if(!rm)f()})();
+for(var i=0;i<(rm?0:(W<=600?24:70));i++)F.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3.2,s:.4+Math.random()*1.1,w:Math.random()*6.28});
+var prev=0;function f(now){if(document.hidden||now-prev<33){requestAnimationFrame(f);return}prev=now;x.clearRect(0,0,W,H);x.shadowColor='rgba(70,120,210,.55)';x.shadowBlur=4;x.fillStyle='rgba(255,255,255,.93)';F.forEach(function(p){p.y+=p.s;p.w+=.012;p.x+=Math.sin(p.w)*.6+.15;if(p.y>H+5){p.y=-5;p.x=Math.random()*W}if(p.x>W+5)p.x=-5;x.beginPath();x.arc(p.x,p.y,p.r,0,6.28);x.fill()});requestAnimationFrame(f)}
+if(!rm)requestAnimationFrame(f)})();
 </script></body></html>
