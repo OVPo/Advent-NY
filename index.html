@@ -178,7 +178,7 @@ nav button[hidden],[hidden]{display:none!important}
 <script defer src="./firebase-config.js"></script>
 <script defer src="./firebase-adapter.js?v=4"></script>
 </head><body>
-<div id="portal-login"><div class="panel"><label class="theme">Тема <select aria-label="Тема оформления" class="theme-pick"><option value="auto">Как на устройстве</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label><h2>🎄 Новогодний портал</h2><div id="portal-login-fields" hidden><p>Войдите с рабочей почтой @solotrade.ru.</p><form id="portal-email-form"><input id="portal-email" class="name" type="email" inputmode="email" autocomplete="email" placeholder="имя@solotrade.ru" required><input id="portal-password" class="name" type="password" placeholder="Пароль портала" autocomplete="current-password" required><button id="portal-email-btn" type="submit">Войти</button></form>
+<div id="portal-login"><div class="panel"><label class="theme">Тема <select aria-label="Тема оформления" class="theme-pick"><option value="auto">Как на устройстве</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label><h2>🎄 Новогодний портал</h2><div id="portal-login-fields" hidden><p>Войдите с рабочей почтой @solotrade.ru.</p><form id="portal-email-form"><input id="portal-email" class="name" type="email" inputmode="email" name="username" autocapitalize="none" spellcheck="false" autocomplete="username" placeholder="имя@solotrade.ru" required><input id="portal-password" name="password" class="name" type="password" placeholder="Пароль портала" autocomplete="current-password" required><label id="show-pw-label" style="display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer"><input id="show-pw" style="width:20px;height:20px;margin:0" type="checkbox">Показать пароль</label><button id="portal-email-btn" type="submit">Войти</button></form>
 <div id="login-actions"><button type="button" data-mode="create">Первый вход · создать пароль</button>
 <button type="button" data-mode="reset">Задать или восстановить пароль</button>
 <button type="button" data-mode="link">Войти по ссылке</button>
@@ -601,10 +601,14 @@ function showLogin(msg){$('portal-login-fields').hidden=false;if(!msg)msg=' ';$(
 function bindLogin(){
  var form=$('portal-email-form');
  if(!form||form._bound)return;form._bound=1;
- try{var saved=localStorage.getItem('portalEmailForSignIn');if(saved)$('portal-email').value=saved}catch(e){}
+
  var pw=$('portal-password'),eb=$('portal-email-btn'),status=$('portal-login-error'),mode='login';
  var actions=$('login-actions').querySelectorAll('button');
+ var reveal=$('show-pw');
+ reveal.onchange=function(){pw.type=reveal.checked?'text':'password'};
  function choose(next){
+  reveal.checked=false;pw.type='password';
+  $('show-pw-label').hidden=next==='reset'||next==='link';
   mode=next;pw.value='';pw.disabled=pw.hidden=mode==='reset'||mode==='link';
   pw.autocomplete=mode==='create'?'new-password':'current-password';
   pw.minLength=mode==='create'?8:1;
@@ -619,13 +623,22 @@ function bindLogin(){
   status.textContent='Подождите…';
   try{
    var email=$('portal-email').value.trim();
-   if(mode==='login'){await window.portalPasswordLogin(email,pw.value);return}
+   if(mode==='login'){
+    var entered=pw.value;
+    pw.type='password';reveal.checked=false;
+    await window.portalPasswordLogin(email,entered);return
+   }
    if(mode==='link'){await window.portalSendSignInLink(email);status.textContent='Откройте ссылку из письма в этом же браузере.';return}
    var reset=mode==='reset';
    await window.portalPasswordSetup(email,pw.value,reset);
    choose('login');
    status.textContent=reset?'Если аккаунт существует, на почту придёт ссылка для задания пароля.':'Подтвердите почту по ссылке из письма и войдите с паролем.'
-  }catch(e){status.textContent=e.message||String(e)}
+  }catch(e){
+   status.textContent=e.message||String(e);
+   if(mode==='login'&&e.message==='Проверьте почту и пароль.'){
+    status.textContent='Не удалось войти. Проверьте адрес и новый пароль календаря. Если браузер подставил старый пароль, введите новый вручную.';
+   }
+  }
   finally{eb.disabled=false;actions.forEach(function(b){b.disabled=false})}
  }}
 function watchOwn(col,bag){
