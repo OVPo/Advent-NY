@@ -190,9 +190,6 @@ var curTask=0,subs={},reviews={},lastSig='';
 function dep(n){var p=(roster.people||[]).filter(function(q){return nk(q.n)==nk(n)})[0];return p&&p.d}
 function toSel(i){var a=(roster.people||[]).filter(function(p){return p.a&&nk(p.n)!=nk(st.n)});
 return a.length?'<select class="name" id="f'+i+'"><option value="">Выберите коллегу</option>'+a.map(function(p){return'<option>'+esc(p.n)+'</option>'}).join('')+'</select>':'<input class="name" id="f'+i+'" placeholder="Имя коллеги">'}
-function mailto(t,sb){var em=ORG;
-var body='От: '+(st.n||'')+(sb.to?'\nКому: '+sb.to:'')+'\n\n'+(sb.t||[]).map(function(x){return x[0]+': '+x[1]}).join('\n')+(sb.img?'\n\nФото: '+sb.img:'');
-return'mailto:'+em+'?subject='+encodeURIComponent('Солотрейд · '+t.t)+'&body='+encodeURIComponent(body)}
 function aform(t,id,done){var sb=((subs[UID]||{}).s||{})[id],rw=((reviews[UID]||{}).s||{})[id]||{},h='<p><b>'+t.q+'</b></p>';
 if(!DB||!UID)return h+'<p class="m">Отправка заданий работает на опубликованной странице, открытой из аккаунта организации.</p>';
 if(id==8 && st.r[id]<t.p)done=false;
@@ -200,7 +197,6 @@ if(done||rw.st=='ok')h+='<div class="fb g">✅ Принято! +'+t.p+' балл
 else if(sb&&(!rw.st||(rw.ts||0)<sb.ts))h+='<div class="fb">⏳ Отправлено, ждёт проверки организатора. Баллы придут после подтверждения.</div>';
 else{if(rw.st=='no')h+='<div class="fb b">↩ Нужно доработать: '+esc(rw.cm||'без комментария')+'</div>';
 h+=t.f.map(function(f,i){if(f=='to')return'<label class="m">Кому (коллега из другого отдела)</label>'+toSel(i);if(f=='img')return'<label class="m">Фото или картинка</label><input type="file" id="f'+i+'" accept="image/*" style="display:block;margin:6px 0">';return'<label class="m">'+f[0]+'</label><textarea id="f'+i+'" rows="'+(f[1]>40?4:2)+'" placeholder="Минимум '+f[1]+' символов"></textarea>'}).join('')+'<button class="go" id="sb" style="margin-top:10px">Отправить сообщение Санте</button><div class="fb" id="sm"></div>'}
-if(sb)h+='<p style="margin-top:12px"><a class="go" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="'+esc(mailto(t,sb))+'">✉️ Отправить сообщение Санте</a></p>';
 return h}
 function abind(t){var b=$('sb');if(!b)return;b.onclick=async function(){var m=$('sm'),o={},img=null,bad='';
 for(var i=0;i<t.f.length&&!bad;i++){var f=t.f[i];
