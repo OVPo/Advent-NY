@@ -171,6 +171,27 @@ nav button[hidden],[hidden]{display:none!important}
 }
 @media(max-height:500px){#portal-login .panel{padding:14px}.theme{margin-bottom:5px}#portal-login p{margin:6px 0}}
 #portal-login #login-actions button{background:transparent;color:var(--accent);padding:7px 4px;font-size:15px}
+
+.year-cover{position:relative;isolation:isolate;overflow:hidden;padding:clamp(18px,4vw,36px);border-radius:20px;background:#30245e;color:white}
+.year-cover b{display:inline-block;transform:rotate(-4deg);background:#d8ff66;color:#26194f;border-radius:6px;padding:4px 10px;font-size:12px;letter-spacing:1px}
+.year-cover:after{content:"🫠";position:absolute;right:-.14em;bottom:-.18em;font-size:clamp(95px,17vw,185px);transform:rotate(15deg);z-index:-1}
+#memes .year-cover h2{color:white;max-width:16em;font:800 clamp(21px,4vw,36px)/1.12 Unbounded,sans-serif;margin:18px 0 12px}
+.year-cover p{max-width:74%;margin:0;color:#f0e9ff}
+#year-form{display:grid;gap:12px;margin:18px auto;padding:16px;background:var(--bg);border-radius:18px}
+#year-form .lk{border-radius:12px;padding:10px;background:var(--card)}
+#year-form input{display:block;width:100%;margin-top:5px;color:var(--ink)}
+#year-form small{color:var(--mute)}
+#year-send:disabled{opacity:.6;cursor:default}
+#year-preview{max-height:220px;max-width:100%;margin:auto;border-radius:10px}
+#year-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin:16px 0;align-items:start}
+#year-grid article{min-width:0;background:var(--bg);border-radius:18px;overflow:hidden;overflow-wrap:anywhere}
+#year-grid article>button{display:block;background:transparent;padding:0;width:100%;border:0;cursor:zoom-in}
+#year-grid img{display:block;width:100%;max-height:480px;object-fit:contain}
+#year-grid footer{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:12px;font-size:14px;color:var(--mute)}
+#year-grid p{padding:12px 12px 0;margin:0;font-weight:700}
+#year-zoom{margin:auto;max-width:96vw}#year-zoom img{display:block;max-width:88vw;max-height:78vh;margin-top:8px}
+#year-zoom::backdrop{background:#121027cc}
+@media(max-width:520px){.year-cover:after{font-size:75px}#year-form{padding:10px}}
 </style>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -189,11 +210,23 @@ nav button[hidden],[hidden]{display:none!important}
 <label class="theme">Тема <select aria-label="Тема оформления" class="theme-pick"><option value="auto">Как на устройстве</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label><header class="hero"><div><h1>Адвент-блистер 💊❄️</h1>
 <p class="sub">10 таблеток-заданий с 21 по 30 декабря, каждый день, включая выходные. Аркада, ачивки, рейтинг людей и отделов.</p><span class="ny" id="ny"></span></div><svg class="tree" viewBox="0 0 120 150" aria-hidden="true"><polygon points="60,18 14,70 106,70" fill="#1faa5a"/><polygon points="60,40 8,100 112,100" fill="#17934d"/><polygon points="60,66 2,132 118,132" fill="#117a3f"/><rect x="52" y="132" width="16" height="14" rx="2" fill="#8a4b1f"/><polygon class="star" points="60,2 64,12 75,12 66,19 70,30 60,23 50,30 54,19 45,12 56,12" fill="#ffdb4d"/><circle class="b" cx="48" cy="62" r="5" fill="#fc3f1d"/><circle class="b" cx="74" cy="84" r="5" fill="#ffdb4d"/><circle class="b" cx="34" cy="104" r="5" fill="#2d7bf4"/><circle class="b" cx="62" cy="108" r="5" fill="#fc3f1d"/><circle class="b" cx="90" cy="118" r="5" fill="#ffdb4d"/><circle class="b" cx="50" cy="124" r="5" fill="#2d7bf4"/><circle class="b" cx="68" cy="50" r="4" fill="#2d7bf4"/></svg></header>
 <div class="bar"><span id="nmw" style="flex:1 1 200px"></span><b id="sc">0</b><span id="mx" style="color:var(--mute)"></span><div class="meter"><i id="mt"></i></div></div><div id="sv" class="sv" role="status"></div>
-<nav id="nv"><button data-t="t-quest" class="on">💊 Квест</button><button data-t="t-game">🎮 Аркада</button><button data-t="lb">🏆 Рейтинг</button><button data-t="ach">🏅 Ачивки</button><button data-t="gifts" id="gift-tab">💌 Мои поздравления</button><button data-t="adm" id="tb-adm" hidden>⚙️ Админ</button></nav>
+<nav id="nv"><button data-t="t-quest" class="on">💊 Квест</button><button data-t="t-game">🎮 Аркада</button><button data-t="memes">😂 Мемы</button><button data-t="lb">🏆 Рейтинг</button><button data-t="ach">🏅 Ачивки</button><button data-t="gifts" id="gift-tab">💌 Мои поздравления</button><button data-t="adm" id="tb-adm" hidden>⚙️ Админ</button></nav>
 <div class="tab on" id="t-quest"><div class="strip" id="strip"></div>
 <div id="view"></div>
 <div class="fin" id="fin"></div></div>
-<section class="fin tab" id="gifts">Загружаем поздравления…</section><section class="fin tab" id="lb"></section>
+<section class="fin tab" id="memes">
+<div class="year-cover"><b>ИТОГИ 2026 ✷</b><h2>Как прошёл мой год в мемах</h2><p>Я в январе: «В этом году всё по плану».<br>Я в декабре: «А где план?»</p></div>
+<form id="year-form">
+<label class="lk">📷 Выбрать мем<input id="year-file" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+<img id="year-preview" alt="Предпросмотр мема" hidden>
+<label>Подпись<input class="name" id="year-text" maxlength="240" placeholder="Когда отгрузили за пять минут до курантов…"></label>
+<small>Мем и ваше имя увидят все участники. Без личных переписок и рабочих документов, пожалуйста.</small>
+<button class="go" id="year-send" disabled>На стену ↑</button>
+</form>
+<p role="status" id="year-status"></p><div id="year-grid"></div>
+<button class="lk" id="year-more" hidden>Ещё мемы ↓</button>
+<dialog id="year-zoom"><form method="dialog"><button class="lk">Закрыть ×</button></form><img alt="Мем крупным планом"></dialog>
+</section><section class="fin tab" id="gifts">Загружаем поздравления…</section><section class="fin tab" id="lb"></section>
 <section class="fin tab" id="t-game"><h2>🐍 Змейка</h2><p class="m">Собирай 💊 и не врезайся. 10 очков дают ачивку, до 15 баллов уходят в рейтинг.</p><canvas id="cv" width="300" height="300" style="max-width:100%;border-radius:14px;background:#17133a;touch-action:none"></canvas><div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="go" id="sg">Играть</button><b>Счёт: <span id="sk">0</span></b><span id="ss" class="m"></span></div><div style="display:flex;gap:8px;margin-top:8px"><button class="lk" data-d="-1,0">◀</button><button class="lk" data-d="0,-1">▲</button><button class="lk" data-d="0,1">▼</button><button class="lk" data-d="1,0">▶</button></div>
 <h2 style="margin-top:26px">🧠 Мемори</h2><p class="m">Найди 6 пар. Победа даёт +10 баллов и ачивку.</p><div id="mg"></div><p><b id="mm"></b> <button class="lk" id="mn">Заново</button></p></section>
 <section class="fin tab" id="ach"></section>
@@ -511,7 +544,56 @@ function achs(){var h='<h2>🏅 Ачивки: '+(st.ach||[]).length+' из '+AC.
 AC.forEach(function(a){var on=(st.ach||[]).indexOf(a[0])>-1,c=0;Object.keys(players||{}).forEach(function(k){if((players[k].ach||[]).indexOf(a[0])>-1)c++});
 h+='<div class="ach'+(on?' on':'')+'"><b>'+a[1]+'</b><strong>'+a[2]+'</strong><div class="m">'+a[3]+'</div><small>у '+c+' коллег</small></div>'});
 $('ach').innerHTML=h+'</div>'}
-function tab(id){document.querySelectorAll('.tab').forEach(function(e){e.classList.toggle('on',e.id==id)});document.querySelectorAll('#nv button').forEach(function(b){b.classList.toggle('on',b.dataset.t==id)});if(id!='t-game'&&SKS)SKS()}
+var stopWall,wallLimit=8,wallImage='',wallVersion=0;
+function watchWall(){
+ if(stopWall)stopWall();
+ var grid=$('year-grid'),msg=$('year-status'),more=$('year-more');
+ if(!grid.children.length)msg.textContent='Загружаем мемы…';
+ stopWall=firebase.firestore().collection('yearMemes').orderBy('created','desc').limit(wallLimit+1).onSnapshot(function(s){
+  grid.replaceChildren();more.hidden=s.size<=wallLimit;
+  if(msg.textContent==='Загружаем мемы…')msg.textContent='';
+  if(s.empty){grid.textContent='Пока тихо. Кто первым покажет свой декабрь?';return}
+  s.docs.slice(0,wallLimit).forEach(function(doc){
+   var d=doc.data(),a=document.createElement('article');
+   a.innerHTML='<button type="button" aria-label="Увеличить мем"><img loading="lazy" alt="Мем"></button><footer><b></b></footer>';
+   var img=a.querySelector('img'),foot=a.querySelector('footer');
+   img.src=d.image;
+   a.querySelector('button').onclick=function(){var z=$('year-zoom');z.querySelector('img').src=d.image;z.showModal()};
+   if(d.caption){var p=document.createElement('p');p.textContent=d.caption;a.insertBefore(p,foot)}
+   foot.querySelector('b').textContent=d.author;
+   if(d.uid===UID||CAN_REVIEW){
+    var del=document.createElement('button');del.className='lk';del.textContent='Удалить';
+    del.onclick=async function(){if(!confirm('Удалить этот мем со стены?'))return;
+     try{await doc.ref.delete()}catch(e){msg.textContent='Не удалось удалить мем.'}};
+    foot.append(del)
+   }
+   grid.append(a)
+  })
+ },function(){msg.textContent='Не удалось загрузить стену. Откройте вкладку ещё раз.'})
+}
+$('year-more').onclick=function(){wallLimit+=8;watchWall()};
+$('year-file').onchange=async function(){
+ var v=++wallVersion,file=this.files[0],preview=$('year-preview'),msg=$('year-status');
+ wallImage='';preview.hidden=true;$('year-send').disabled=true;msg.textContent='';
+ if(!file)return;
+ if(file.size>15*1024*1024||!/^image\/(png|jpeg|webp)$/.test(file.type)){msg.textContent='Выберите JPG, PNG или WebP до 15 МБ.';return}
+ msg.textContent='Готовим картинку…';
+ try{
+  var data=await cardImage(file);if(v!==wallVersion)return;
+  preview.src=wallImage=data;preview.hidden=false;$('year-send').disabled=false;msg.textContent=''
+ }catch(e){if(v===wallVersion)msg.textContent='Не получилось открыть картинку. Выберите другую.'}
+};
+$('year-form').onsubmit=async function(e){
+ e.preventDefault();var send=$('year-send'),msg=$('year-status');
+ if(send.disabled||!wallImage||!UID)return;
+ send.disabled=$('year-file').disabled=$('year-text').disabled=true;msg.textContent='Публикуем…';
+ try{
+  await firebase.firestore().collection('yearMemes').add({uid:UID,author:(st.n||'Участник').slice(0,100),image:wallImage,caption:$('year-text').value.trim(),created:firebase.firestore.FieldValue.serverTimestamp()});
+  this.reset();wallImage='';$('year-preview').hidden=true;msg.textContent='Готово! Мем на стене.'
+ }catch(err){msg.textContent='Не удалось опубликовать мем. Попробуйте ещё раз.';send.disabled=false}
+ finally{$('year-file').disabled=$('year-text').disabled=false}
+};
+function tab(id){if(id==='memes')watchWall();else if(stopWall){stopWall();stopWall=null;wallLimit=8;$('year-grid').replaceChildren()}document.querySelectorAll('.tab').forEach(function(e){e.classList.toggle('on',e.id==id)});document.querySelectorAll('#nv button').forEach(function(b){b.classList.toggle('on',b.dataset.t==id)});if(id!='t-game'&&SKS)SKS()}
 $('nv').onclick=function(e){var b=e.target.closest('button');if(b)tab(b.dataset.t)};
 function nameUI(){var w=$('nmw');w.innerHTML=(AV?'<img src="'+esc(AV)+'" alt="" width="36" height="36" style="border-radius:50%;vertical-align:middle;margin-right:8px">':'')+'<b style="font-family:Unbounded,sans-serif;font-size:16px">'+esc(st.n||'Участник')+'</b>'+((OWN||ADM)?' <span class="tag">админ</span>':'')}
 function adm(){if(!(OWN||demo||ADM))return;var P=roster.people||[],ac=P.filter(function(p){return p.a}),nm={};
