@@ -18,7 +18,10 @@
   if (!firebase.apps.length) firebase.initializeApp(cfg);
   var auth = firebase.auth();
   auth.languageCode = 'ru';
-  try { auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (e) {}
+  var persistence = Promise.resolve();
+  try {
+    persistence = auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function () {});
+  } catch (e) {}
   var firestore = firebase.firestore();
   var storage = firebase.storage();
   var domain = String(cfg.allowedEmailDomain || 'solotrade.ru').toLowerCase().trim();
@@ -50,6 +53,10 @@
     if (code === 'auth/unauthorized-domain') return new Error('Этот домен не добавлен в Firebase Authentication → Authorized domains.');
     if (code === 'auth/operation-not-allowed') return new Error('В Firebase включите вход по email-ссылке: Authentication → Sign-in method → Email/Password → Email link.');
     if (code === 'auth/invalid-action-code' || code === 'auth/expired-action-code') return new Error('Ссылка для входа устарела. Запросите новую.');
+    if (code === 'auth/quota-exceeded') return new Error('Лимит писем исчерпан. Войдите с паролем или обратитесь к организатору.');
+    if (code === 'auth/too-many-requests') return new Error('Слишком много попыток. Попробуйте позже.');
+    if (code === 'auth/network-request-failed') return new Error('Проверьте подключение к интернету и повторите попытку.');
+    if (['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-login-credentials'].includes(code)) return new Error('Проверьте почту и пароль.');
     if (code === 'auth/invalid-email') return new Error('Введите адрес вида имя@' + domain + '.');
     return new Error((e && e.message) || 'Не удалось войти.');
   }
@@ -78,8 +85,23 @@
       throw new Error('Введите адрес вида имя@' + domain + '.');
     }
     var continueUrl = window.location.origin + window.location.pathname + '?signIn=1';
-    await auth.sendSignInLinkToEmail(trimmed, { url: continueUrl, handleCodeInApp: true });
+    try { await auth.sendSignInLinkToEmail(trimmed, { url: continueUrl, handleCodeInApp: true }); }
+    catch (e) { throw authError(e); }
     try { window.localStorage.setItem('portalEmailForSignIn', trimmed); } catch (e) {}
+  };
+
+  window.portalPasswordLogin = async function (email,password) {
+    var address = email.trim().toLowerCase();
+    if (!isCorporateEmail(address)) throw new Error('Введите рабочую почту @' + domain);
+    try {
+      var result = await auth.signInWithEmailAndPassword(address,password);
+      if (!isVerifiedAllowed(result.user)) {
+        await auth.signOut();
+        throw new Error('Подтвердите рабочую почту через вход по ссылке.');
+      }
+      clearSignInUrl();
+      window.location.reload();
+    } catch (e) { throw authError(e); }
   };
 
   window.portalCompleteSignIn = async function () {
@@ -100,6 +122,14 @@
   window.portalAuthError = null;
   window.portalSigningIn = auth.isSignInWithEmailLink(window.location.href);
   var authReady = (async function () {
+    await persistence;
+    var restored = await new Promise(function (resolve) {
+      var off = auth.onAuthStateChanged(function (user) { off(); resolve(user); });
+    });
+    if (isVerifiedAllowed(restored)) {
+      if (window.portalSigningIn) clearSignInUrl();
+      return restored;
+    }
     if (window.portalSigningIn) {
       try { await window.portalCompleteSignIn(); }
       catch (e) {
@@ -208,8 +238,11 @@
       throw new Error('Unknown portal service: ' + service);
     }
   };
-  auth.onAuthStateChanged(function (user) {
-    var overlay = document.getElementById('portal-login');
-    if (overlay && !user) overlay.style.display = 'flex';
+  authReady.then(function () {
+    var wasSignedIn = !!auth.currentUser;
+    auth.onAuthStateChanged(function (user) {
+      if (wasSignedIn && !user && window.portalShowLogin) window.portalShowLogin();
+      wasSignedIn = !!user;
+    });
   });
 })();

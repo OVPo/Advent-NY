@@ -96,9 +96,9 @@ body{background:linear-gradient(180deg,var(--sky1),var(--bg) 55%) fixed}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <script src="./firebase-config.js"></script>
-<script src="./firebase-adapter.js"></script>
+<script src="./firebase-adapter.js?v=3"></script>
 </head><body>
-<div id="portal-login"><div class="panel"><h2>🎄 Новогодний портал</h2><p>Введите рабочую почту <b>имя@solotrade.ru</b>. На неё придёт письмо со ссылкой: откройте её — и вы сразу окажетесь в портале.</p><form id="portal-email-form"><input id="portal-email" class="name" type="email" inputmode="email" autocomplete="email" placeholder="имя@solotrade.ru" required><button id="portal-email-btn" type="submit">Получить ссылку для входа</button></form><p id="portal-login-error"></p></div></div>
+<div id="portal-login"><div class="panel"><h2>🎄 Новогодний портал</h2><div id="portal-login-fields" hidden><p>Войдите с рабочей почтой @solotrade.ru.</p><form id="portal-email-form"><input id="portal-email" class="name" type="email" inputmode="email" autocomplete="email" placeholder="имя@solotrade.ru" required><input hidden disabled id="portal-password" class="name" type="password" placeholder="Пароль портала" autocomplete="current-password" required><button id="portal-email-btn" type="submit">Получить ссылку для входа</button></form><button type="button" id="login-mode" style="background:transparent;color:var(--vio)">Войти с паролем</button></div><p role="status" id="portal-login-error">Проверяем вход…</p></div></div>
 <canvas id="snow" aria-hidden="true"></canvas><main>
 <div class="gar" id="gar" aria-hidden="true"></div>
 <header class="hero"><div><h1>Адвент-блистер 💊❄️</h1>
@@ -151,15 +151,8 @@ Q(6,26,'Закупки','Тендеры и закупки','Знание пра�
 Спецификация к договору поставки — это...|приложение со списком товара, ценой и количеством|рекламный буклет|паспорт склада|Без неё непонятно, что именно везём
 Заявку на тендер лучше подавать...|с запасом по времени|в последнюю секунду|после дедлайна|Сбои площадки случаются в самый неудобный момент`),
 A(7,27,'Команда','Комплимент дня','Искренний комплимент работает лучше любого бонуса.','Скажите комплимент коллеге из другого отдела (лично или в чате) и опишите, что сказали и как он отреагировал.',['to',['Что вы сказали и как отреагировал коллега',25]],15),
-Q(8,28,'Фарм-знания','Безопасность и качество','Знать, что делать в нестандартной ситуации, важнее, чем помнить определения.',`Фармаконадзор — это...|мониторинг безопасности лекарств и побочных реакций|складской учёт|реклама|Сообщения о реакциях передают ответственным
-Клиент рассказал о побочной реакции на препарат. Что делаете?|передаёте информацию ответственным по процедуре|игнорируете|советуете выпить кофе|Каждое сообщение важно для безопасности
-Фальсифицированный препарат — это...|препарат с ложными сведениями о составе или источнике|просто дорогой|старый|Он опасен для здоровья
-Подозрение на фальсификат. Первое действие?|изолировать и сообщить в отдел качества|продать быстрее|выбросить|Дальше действуют уполномоченные
-Утилизация просроченных препаратов...|проводится по процедуре с документами|в обычный мусор|в унитаз|Это безопасность и экология
-Взаимодействие лекарств — это...|влияние одного препарата на эффект другого|совместная доставка|слияние договоров|Поэтому врачу нужно знать всё, что принимаешь
-Максимальная суточная доза — это...|максимум вещества за 24 часа|за месяц|за один приём в неделю|Превышать её без врача нельзя
-Противопоказание — это...|ситуация, когда препарат применять нельзя|рекомендация по хранению|скидка|Список указан в инструкции`),
-A(9,29,'Комикс','Реплика для комикса','Лучшие реплики попадут в продолжение комикса.','Придумайте реплику для комикса «Тайный Санта в Солотрейд»: кто говорит и в какой ситуации.',[['Кто говорит и в какой ситуации',5],['Реплика',1]],10),
+A(8,28,'Комикс','Реплика для комикса','Лучшие реплики попадут в продолжение комикса.','Придумайте реплику для комикса «Тайный Санта в Солотрейд»: кто говорит и в какой ситуации.',[['Кто говорит и в какой ситуации',5],['Реплика',1]],10),
+A(9,29,'Комикс','Реплика для комикса: продолжение','Лучшие реплики попадут в продолжение комикса.','Придумайте, что ответит второй герой комикса «Тайный Санта в Солотрейд». Кто это и что происходит в следующем кадре?',[['Кто говорит и в какой ситуации',5],['Реплика',1]],10),
 Q(10,30,'Финал','Новогодние факты мира','Последний квиз: традиции разных стран и фильмы, которые мы смотрим каждый год.',`Что делают в Италии перед Новым годом?|выбрасывают старые вещи из окон|ставят ёлку вверх ногами|едят только арбузы|Так прощаются с прошлым
 В какой стране на Новый год едят 12 виноградин?|в Испании|в России|в Японии|По одной виноградине на каждый удар часов
 Что дарят на Новый год в Японии?|декоративные бамбуковые грабли|валенки|ёлочные игрушки|Чтобы «сгребать» удачу и богатство
@@ -181,10 +174,10 @@ function tot(){var g=st.g||{};return Object.keys(st.r).reduce(function(a,k){retu
 function titleFor(s){var f=s/MAX;return f>=.9?['Фарм-гуру года','Знает всё: от Rx до холодовой цепи.']:f>=.7?['Витаминный шторм','Заряжен как B12 с утра.']:f>=.45?['Надёжный блистер','Стабильный участник команды.']:['Стартовая доза','Главное — вовремя прийти на корпоратив!']}
 function draw(){chk();achs();
 $('sc').textContent=tot();$('mx').textContent='из '+MAX;$('mt').style.width=(tot()/MAX*100)+'%';
-var h='';T.forEach(function(t){var o=open(t),dn=st.r[t.id]!==undefined && !(t.id===9 && st.r[9]<t.p);
+var h='';T.forEach(function(t){var o=open(t),dn=st.r[t.id]!==undefined && !((t.id===8||t.id===9) && st.r[t.id]<t.p);
 h+='<button class="pill'+(dn?' done':'')+'" data-i="'+t.id+'" '+(o?'':'disabled')+' aria-label="День '+t.d+' декабря">'+(dn?'✓':(o?t.d:'🔒'))+'</button>'});
 $('strip').innerHTML=h;
-var all=Object.keys(st.r).length===T.length && st.r[9]>=10;
+var all=Object.keys(st.r).length===T.length && st.r[8]>=10 && st.r[9]>=10;
 $('fin').innerHTML='<h2>'+(all?'Блистер пуст! 🎉':'Итоги будут здесь')+'</h2>'+(all?'<p><b>'+titleFor(tot())[0]+'</b>. '+titleFor(tot())[1]+' Баллов: '+tot()+' из '+MAX+'.</p><textarea id="rs" rows="2" readonly>'+(st.n||'Без имени')+': '+tot()+'/'+MAX+' баллов, титул «'+titleFor(tot())[0]+'»</textarea><p><a class="go" style="display:inline-block;text-decoration:none" href="mailto:'+ORG+'?subject='+encodeURIComponent('Солотрейд · результат блистера')+'&body='+encodeURIComponent((st.n||'Без имени')+': '+tot()+'/'+MAX+' баллов, титул «'+titleFor(tot())[0]+'»')+'">✉️ Отправить сообщение Санте</a></p>':'<p style="color:var(--mute)">Откройте все '+T.length+' таблеток, чтобы получить титул и код результата. Новая таблетка открывается каждый день с 21 по 30 декабря, включая выходные.</p>');
 }
 function mix(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),v=a[i];a[i]=a[j];a[j]=v}return a}
@@ -197,7 +190,7 @@ var body='От: '+(st.n||'')+(sb.to?'\nКому: '+sb.to:'')+'\n\n'+(sb.t||[]).m
 return'mailto:'+em+'?subject='+encodeURIComponent('Солотрейд · '+t.t)+'&body='+encodeURIComponent(body)}
 function aform(t,id,done){var sb=((subs[UID]||{}).s||{})[id],rw=((reviews[UID]||{}).s||{})[id]||{},h='<p><b>'+t.q+'</b></p>';
 if(!DB||!UID)return h+'<p class="m">Отправка заданий работает на опубликованной странице, открытой из аккаунта организации.</p>';
-if(id==9 && st.r[id]<t.p)done=false;
+if((id==8||id==9) && st.r[id]<t.p)done=false;
 if(done||rw.st=='ok')h+='<div class="fb g">✅ Принято! +'+t.p+' баллов.</div>';
 else if(sb&&(!rw.st||(rw.ts||0)<sb.ts))h+='<div class="fb">⏳ Отправлено, ждёт проверки организатора. Баллы придут после подтверждения.</div>';
 else{if(rw.st=='no')h+='<div class="fb b">↩ Нужно доработать: '+esc(rw.cm||'без комментария')+'</div>';
@@ -257,7 +250,7 @@ var AC=[['hi','🎄','Я в игре','Выбери себя в списке',fu
 ['snk','🐍','Змей-аптекарь','10 очков в змейке',function(){return(st.g||{}).snake>=10}],
 ['mem','🧠','Память фармацевта','Победи в мемори',function(){return!!(st.g||{}).mem}],
 ['guru','🏆','Фарм-гуру','85% баллов',function(){return tot()/MAX>=.85}],
-['all','🎉','Блистер пуст','Все 10 заданий',function(){return Object.keys(st.r).length>=T.length && st.r[9]>=10}]];
+['all','🎉','Блистер пуст','Все 10 заданий',function(){return Object.keys(st.r).length>=T.length && st.r[8]>=10 && st.r[9]>=10}]];
 function toast(m){var d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},3500)}
 function chk(){var e=AC.filter(function(a){return a[4]()}).map(function(a){return a[0]}),old=st.ach||[],nw=e.filter(function(i){return old.indexOf(i)<0});
 if(!nw.length)return;st.ach=old.concat(nw);toast('🏅 Ачивка: '+AC.filter(function(x){return x[0]==nw[0]})[0][2]);save()}
@@ -358,20 +351,35 @@ $('tc').onclick=async function(){var D=null;try{D=await portalApi.use('downloads
 var dm={};(roster.people||[]).forEach(function(p){dm[nk(p.n)]=p.d});var rows=[['Место','Участник','Баллы','Заданий','Ачивок','Отдел']];LB.forEach(function(p,i){rows.push([i+1,p.name,p.total,p.n,p.ach.length,dm[nk(p.name)]||''])});
 var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return'"'+String(c).replace(/"/g,'""')+'"'}).join(';')}).join('\r\n');try{await D.save({filename:'rating.csv',data:csv})}catch(e){}}}
 lb();tools();
-function showLogin(msg){$('portal-login').style.display='flex';if(msg)$('portal-login-error').textContent=msg}
+window.portalShowLogin=showLogin;
+function showLogin(msg){$('portal-login-fields').hidden=false;if(!msg)msg=' ';$('portal-login').style.display='flex';if(msg)$('portal-login-error').textContent=msg}
 function bindLogin(){
  var form=$('portal-email-form');
  if(!form||form._bound)return;form._bound=1;
  try{var saved=localStorage.getItem('portalEmailForSignIn');if(saved)$('portal-email').value=saved}catch(e){}
- form.onsubmit=async function(ev){ev.preventDefault();var eb=$('portal-email-btn');eb.disabled=true;$('portal-login-error').textContent='Отправляем письмо…';
-  try{var email=$('portal-email').value;await window.portalSendSignInLink(email);$('portal-login-error').textContent='Письмо отправлено на '+String(email).trim().toLowerCase()+'. Откройте ссылку из письма — портал откроется уже с вашим входом.'}
-  catch(e){$('portal-login-error').textContent=e.message||String(e)}
-  eb.disabled=false}}
+ var pw=$('portal-password'),mode=$('login-mode'),eb=$('portal-email-btn'),status=$('portal-login-error');
+ mode.onclick=function(){
+   pw.hidden=!pw.hidden;pw.disabled=pw.hidden;pw.value='';
+   eb.textContent=pw.hidden?'Получить ссылку для входа':'Войти';
+   mode.textContent=pw.hidden?'Войти с паролем':'Войти по ссылке';
+   status.textContent=''
+ };
+ form.onsubmit=async function(ev){
+   ev.preventDefault();eb.disabled=mode.disabled=true;
+   status.textContent=pw.hidden?'Запрашиваем письмо…':'Входим…';
+   try{
+     var email=$('portal-email').value;
+     if(!pw.hidden){await window.portalPasswordLogin(email,pw.value);return}
+     await window.portalSendSignInLink(email);
+     status.textContent='Ссылка запрошена для '+email.trim()+'. Проверьте входящие и спам. Откройте письмо в этом же браузере.'
+   }catch(e){status.textContent=e.message||String(e)}
+   finally{eb.disabled=mode.disabled=false}
+ }}
 function watchOwn(col,bag){
  DB.doc(col+'/'+UID).onSnapshot(function(snap){bag[UID]=snap.exists?snap.data():undefined;if(!snap.exists)delete bag[UID];sapply();rv()},function(){})}
 (async function(){try{
 bindLogin();
-if(window.portalSigningIn)showLogin('Входим по ссылке из письма…');
+if(window.portalSigningIn)$('portal-login-error').textContent='Проверяем ссылку…';
 if(!window.portalApi){showLogin('Не удалось подключить Firebase. Обновите страницу.');nameUI();return}
 U=await portalApi.use('user');
 var me=U?await U.me():null;
@@ -405,7 +413,7 @@ if(OWN||ADM){
 }else{
  watchOwn('subs',subs);watchOwn('reviews',reviews);
 }
-}catch(e){showLogin(e.message||String(e));nameUI()}})();
+}catch(e){if(UID){$('portal-login').style.display='none';$('sv').textContent='Ошибка загрузки портала: '+e.message}else showLogin(e.message||String(e));nameUI()}})();
 /* Новогоднее оформление: гирлянда, обратный отсчёт, снег */
 (function(){var g=$('gar'),C=['#fc3f1d','#ffdb4d','#2d7bf4','#2fd4a0'],h='';for(var i=0;i<26;i++)h+='<i style="--c:'+C[i%4]+';animation-delay:'+(i%5*.3)+'s"></i>';g.innerHTML=h;
 var dl=Math.ceil((new Date(2027,0,1)-new Date())/864e5);$('ny').textContent=dl>0?'🎄 До Нового года: '+dl+' дн.':'🎆 С Новым годом!';
