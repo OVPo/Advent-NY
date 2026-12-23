@@ -192,7 +192,7 @@ nav button[hidden],[hidden]{display:none!important}
 #year-zoom{margin:auto;max-width:96vw}#year-zoom img{display:block;max-width:88vw;max-height:78vh;margin-top:8px}
 #year-zoom::backdrop{background:#121027cc}
 @media(max-width:520px){.year-cover:after{font-size:75px}#year-form{padding:10px}}
-</style>
+.arcPair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}.arcPair>div{min-width:0}.arcPair canvas{display:block;margin:auto}.packKeys{display:flex;gap:5px;margin-top:8px}.packKeys button{flex:1;padding:6px 2px;min-height:44px;touch-action:manipulation;font-size:18px}.packInfo{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}</style>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -227,7 +227,12 @@ nav button[hidden],[hidden]{display:none!important}
 <button class="lk" id="year-more" hidden>Ещё мемы ↓</button>
 <dialog id="year-zoom"><form method="dialog"><button class="lk">Закрыть ×</button></form><img alt="Мем крупным планом"></dialog>
 </section><section class="fin tab" id="gifts">Загружаем поздравления…</section><section class="fin tab" id="lb"></section>
-<section class="fin tab" id="t-game"><h2>🐍 Змейка</h2><p class="m">Собирай 💊 и не врезайся. 10 очков дают ачивку, до 15 баллов уходят в рейтинг.</p><canvas id="cv" width="300" height="300" style="max-width:100%;border-radius:14px;background:#17133a;touch-action:none"></canvas><div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="go" id="sg">Играть</button><b>Счёт: <span id="sk">0</span></b><span id="ss" class="m"></span></div><div style="display:flex;gap:8px;margin-top:8px"><button class="lk" data-d="-1,0">◀</button><button class="lk" data-d="0,-1">▲</button><button class="lk" data-d="0,1">▼</button><button class="lk" data-d="1,0">▶</button></div>
+<section class="fin tab" id="t-game"><div class="arcPair"><div><h2>🐍 Змейка</h2><p class="m">Собирай 💊 и не врезайся. 10 очков дают ачивку, до 15 баллов уходят в рейтинг.</p><canvas id="cv" width="300" height="300" style="max-width:100%;border-radius:14px;background:#17133a;touch-action:none"></canvas><div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="go" id="sg">Играть</button><b>Счёт: <span id="sk">0</span></b><span id="ss" class="m"></span></div><div style="display:flex;gap:8px;margin-top:8px"><button class="lk" data-d="-1,0">◀</button><button class="lk" data-d="0,-1">▲</button><button class="lk" data-d="0,1">▼</button><button class="lk" data-d="1,0">▶</button></div>
+</div><div><h2>🎁 Склад Санты</h2><p class="m">Собирай сплошные ряды подарков. Чем больше рядов за раз, тем больше очков!</p>
+<canvas id="boxes" width="225" height="300" style="border-radius:14px;max-width:100%" aria-label="Склад подарков"></canvas>
+<div class="packInfo"><button class="go" id="packStart">Играть</button><b>Счёт: <span id="packScore">0</span></b><span id="packMsg" role="status"></span></div>
+<div class="packKeys"><button class="lk" data-pack="ArrowLeft" aria-label="Влево">◀</button><button class="lk" data-pack="ArrowUp" aria-label="Повернуть">↻</button><button class="lk" data-pack="ArrowDown" aria-label="Вниз">▼</button><button class="lk" data-pack="ArrowRight" aria-label="Вправо">▶</button><button class="lk" data-pack="Space" aria-label="Сбросить вниз">⤓</button></div>
+<p class="m">↑ поворот · ↓ шаг вниз · пробел ⤓ сброс<br>Очки только за партию, вне рейтинга.</p></div></div>
 <h2 style="margin-top:26px">🧠 Мемори</h2><p class="m">Найди 6 пар. Победа даёт +10 баллов и ачивку.</p><div id="mg"></div><p><b id="mm"></b> <button class="lk" id="mn">Заново</button></p></section>
 <section class="fin tab" id="ach"></section>
 <section class="fin tab" id="adm"><h2>Проверка заданий</h2>
@@ -593,7 +598,7 @@ $('year-form').onsubmit=async function(e){
  }catch(err){msg.textContent='Не удалось опубликовать мем. Попробуйте ещё раз.';send.disabled=false}
  finally{$('year-file').disabled=$('year-text').disabled=false}
 };
-function tab(id){if(id==='memes')watchWall();else if(stopWall){stopWall();stopWall=null;wallLimit=8;$('year-grid').replaceChildren()}document.querySelectorAll('.tab').forEach(function(e){e.classList.toggle('on',e.id==id)});document.querySelectorAll('#nv button').forEach(function(b){b.classList.toggle('on',b.dataset.t==id)});if(id!='t-game'&&SKS)SKS()}
+function tab(id){if(id==='memes')watchWall();else if(stopWall){stopWall();stopWall=null;wallLimit=8;$('year-grid').replaceChildren()}document.querySelectorAll('.tab').forEach(function(e){e.classList.toggle('on',e.id==id)});document.querySelectorAll('#nv button').forEach(function(b){b.classList.toggle('on',b.dataset.t==id)});if(id!='t-game'&&pauseBoxes)pauseBoxes();if(id!='t-game'&&SKS)SKS()}
 $('nv').onclick=function(e){var b=e.target.closest('button');if(b)tab(b.dataset.t)};
 function nameUI(){var w=$('nmw');w.innerHTML=(AV?'<img src="'+esc(AV)+'" alt="" width="36" height="36" style="border-radius:50%;vertical-align:middle;margin-right:8px">':'')+'<b style="font-family:Unbounded,sans-serif;font-size:16px">'+esc(st.n||'Участник')+'</b>'+((OWN||ADM)?' <span class="tag">админ</span>':'')}
 function adm(){if(!(OWN||demo||ADM))return;var P=roster.people||[],ac=P.filter(function(p){return p.a}),nm={};
@@ -605,6 +610,76 @@ if(!arr.length){$('rm').textContent='Список пуст.';return}
 if(!DB){roster={people:arr};try{localStorage.setItem('advros',JSON.stringify(roster))}catch(e){}nameUI();adm();lb();$('rm').textContent='Загружено локально: '+arr.length+' (общий список работает на опубликованной странице)';return}
 DB.doc('roster/list').set({people:arr}).then(function(){$('rm').textContent='Загружено: '+arr.length}).catch(function(){$('rm').textContent='Не удалось сохранить.'})};
 function mix2(a){return mix(a)}
+function parcels(){
+ const ctx=$('boxes').getContext('2d'),start=$('packStart'),W=9,H=12;
+ const shapes=['11','111','10/11','111/010/010','101/111','11/11','010/111/010','100/100/111','1'];
+ const colors=['#ff746d','#41daba','#ffc653','#b999ff','#67caff'];
+ let grid,piece,timer,score;
+ const row=()=>Array(W).fill(null);
+ function valid(p){
+  return p.cells.every(([a,b])=>grid[p.y+b]&&grid[p.y+b][p.x+a]===null)
+ }
+ function tile(x,y,c){
+  x*=25;y*=25;ctx.fillStyle=c;ctx.fillRect(x+1,y+1,23,23);
+  ctx.fillStyle='#ffffff88';ctx.fillRect(x+10,y+1,5,23);ctx.fillRect(x+1,y+9,23,4)
+ }
+ function paint(){
+  ctx.fillStyle='#172345';ctx.fillRect(0,0,225,300);
+  grid.forEach((r,y)=>r.forEach((c,x)=>{if(c)tile(x,y,c);else{ctx.fillStyle='#39466c';ctx.fillRect(x*25+12,y*25+12,2,2)}}));
+  if(piece)piece.cells.forEach(([a,b])=>tile(piece.x+a,piece.y+b,piece.color));
+  $('packScore').textContent=score
+ }
+ function spawn(){
+  let cells=[];
+  shapes[Math.floor(Math.random()*shapes.length)].split('/').forEach((r,y)=>[...r].forEach((v,x)=>{if(v==='1')cells.push([x,y])}));
+  piece={cells,x:3,y:0,color:colors[Math.floor(Math.random()*colors.length)]};
+  if(!valid(piece)){piece=null;pause();start.textContent='Ещё раз';$('packMsg').textContent='Склад полон!'}
+ }
+ function reset(){grid=Array.from({length:H},row);score=0;spawn();paint()}
+ function move(dx,dy){
+  const next={...piece,x:piece.x+dx,y:piece.y+dy};
+  if(!valid(next))return false;
+  piece=next;return true
+ }
+ function lock(){
+  piece.cells.forEach(([a,b])=>grid[piece.y+b][piece.x+a]=piece.color);
+  grid=grid.filter(r=>!r.every(Boolean));
+  const n=H-grid.length;score+=n*n*100;
+  while(grid.length<H)grid.unshift(row());
+  spawn()
+ }
+ function action(k){
+  if(!timer)return;
+  if(k==='ArrowUp'){
+   const m=Math.max(...piece.cells.map(c=>c[1]));
+   const cells=piece.cells.map(([x,y])=>[m-y,x]);
+   for(const dx of [0,-1,1,-2,2]){
+    const next={...piece,cells,x:piece.x+dx};
+    if(valid(next)){piece=next;break}
+   }
+  }else if(k==='Space'){while(move(0,1)){}lock()}
+  else if(k==='ArrowDown'){if(!move(0,1))lock()}
+  else move(k==='ArrowLeft'?-1:1,0);
+  paint()
+ }
+ function pause(){if(timer){clearInterval(timer);timer=null;start.textContent='Продолжить'}}
+ start.onclick=()=>{
+  if(timer)return pause();
+  if(SKS)SKS();
+  if(!piece)reset();
+  $('packMsg').textContent='';start.textContent='Пауза';
+  timer=setInterval(()=>action('ArrowDown'),650)
+ };
+ $('sg').addEventListener('click',pause);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+ document.addEventListener('keydown',e=>{
+  if(!timer||!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].includes(e.code))return;
+  e.preventDefault();if(!e.repeat||e.code!=='Space')action(e.code)
+ });
+ document.querySelectorAll('[data-pack]').forEach(b=>b.onclick=()=>action(b.dataset.pack));
+ reset();return pause
+}
+var pauseBoxes;
 function snake(){var c=$('cv'),x=c.getContext('2d'),N=15,Z=20,sn=[],d={x:1,y:0},nd=d,ap={x:3,y:3},sc=0,tm=0;
 function bg(){x.fillStyle='#17133a';x.fillRect(0,0,300,300)}
 function dr(){bg();x.font='16px serif';x.textBaseline='top';x.fillText('💊',ap.x*Z+1,ap.y*Z+1);x.fillStyle='#2fd4a0';sn.forEach(function(s){x.fillRect(s.x*Z+1,s.y*Z+1,Z-2,Z-2)})}
@@ -626,7 +701,7 @@ $('mg').onclick=function(ev){var b=ev.target.closest('.cd');if(!b||lk||b.classLi
 if(op.length<2)return;mv++;$('mm').textContent='Ходов: '+mv;
 if(op[0].textContent==op[1].textContent){op=[];got++;if(got==6){$('mm').textContent='Победа за '+mv+' ходов! 🎉';st.g=st.g||{};st.g.mem=Math.min(st.g.mem||99,mv);save();draw()}}
 else{lk=1;setTimeout(function(){op.forEach(function(o){o.textContent='?';o.classList.remove('up')});op=[];lk=0},700)}}}
-$('mn').onclick=mem;snake();mem();nameUI();
+$('mn').onclick=mem;snake();pauseBoxes=parcels();mem();nameUI();
 
 draw();
 if(!demo){var nx=T.filter(function(t){return open(t)&&st.r[t.id]===undefined})[0];if(nx)show(nx.id);else $('view').innerHTML='<div class="task"><h2>Скоро начнём!</h2><p>Первая таблетка откроется 21 декабря.</p></div>'}
