@@ -232,7 +232,7 @@ nav button[hidden],[hidden]{display:none!important}
 <canvas id="boxes" width="225" height="300" style="border-radius:14px;max-width:100%" aria-label="Склад подарков"></canvas>
 <div class="packInfo"><button class="go" id="packStart">Играть</button><b>Счёт: <span id="packScore">0</span></b><span id="packMsg" role="status"></span></div>
 <div class="packKeys"><button class="lk" data-pack="ArrowLeft" aria-label="Влево">◀</button><button class="lk" data-pack="ArrowUp" aria-label="Повернуть">↻</button><button class="lk" data-pack="ArrowDown" aria-label="Вниз">▼</button><button class="lk" data-pack="ArrowRight" aria-label="Вправо">▶</button><button class="lk" data-pack="Space" aria-label="Сбросить вниз">⤓</button></div>
-<p class="m">↑ поворот · ↓ шаг вниз · пробел ⤓ сброс<br>Очки только за партию, вне рейтинга.</p></div></div>
+<p class="m">↑ поворот · ↓ шаг вниз · пробел ⤓ сброс<br>1 ряд = 1 балл за лучшую партию. Максимум 15.<br>Рядов за партию: <b id="packLines">0</b> · В рейтинге: <b id="packBest">0</b>/15</p></div></div>
 <h2 style="margin-top:26px">🧠 Мемори</h2><p class="m">Найди 6 пар. Победа даёт +10 баллов и ачивку.</p><div id="mg"></div><p><b id="mm"></b> <button class="lk" id="mn">Заново</button></p></section>
 <section class="fin tab" id="ach"></section>
 <section class="fin tab" id="adm"><h2>Проверка заданий</h2>
@@ -302,12 +302,12 @@ var ORG='viktoriya.gomzina@solotrade.ru',Y=2026,M=11,demo=false,st={n:'',r:{}};
 
 function save(){chk();try{if(UID)localStorage.setItem('adv26_'+UID,JSON.stringify(st))}catch(e){}if(cloudReady)sync()}
 function $(i){return document.getElementById(i)}
-var MAX=T.reduce(function(a,t){return a+t.p},0)+25;
+var MAX=T.reduce(function(a,t){return a+t.p},0)+40;
 function open(t){return demo||new Date()>=new Date(Y,M,t.d)}
 var ADMIN_EMAIL='olga.degtyareva@solotrade.ru';
-function tot(){var g=st.g||{};return Object.keys(st.r).reduce(function(a,k){return a+st.r[k]},0)+Math.min(15,g.snake||0)+(g.mem?10:0)}
+function tot(){var g=st.g||{};return Object.keys(st.r).reduce(function(a,k){return a+st.r[k]},0)+Math.min(15,g.snake||0)+Math.min(15,g.parcels||0)+(g.mem?10:0)}
 function titleFor(s){var f=s/MAX;return f>=.9?['Фарм-гуру года','Знает всё: от Rx до холодовой цепи.']:f>=.7?['Витаминный шторм','Заряжен как B12 с утра.']:f>=.45?['Надёжный блистер','Стабильный участник команды.']:['Стартовая доза','Главное — вовремя прийти на корпоратив!']}
-function draw(){chk();achs();
+function draw(){$('packBest').textContent=Math.min(15,(st.g||{}).parcels||0);chk();achs();
 $('sc').textContent=tot();$('mx').textContent='из '+MAX;$('mt').style.width=(tot()/MAX*100)+'%';
 var h='';T.forEach(function(t){var o=open(t),dn=st.r[t.id]!==undefined && !(t.id===8 && st.r[t.id]<t.p);
 h+='<button class="pill'+(dn?' done':'')+'" data-i="'+t.id+'" '+(o?'':'disabled')+' aria-label="День '+t.d+' декабря">'+(dn?'✓':(o?t.d:'🔒'))+'</button>'});
@@ -614,7 +614,7 @@ function parcels(){
  const ctx=$('boxes').getContext('2d'),start=$('packStart'),W=9,H=12;
  const shapes=['11','111','10/11','111/010/010','101/111','11/11','010/111/010','100/100/111','1'];
  const colors=['#ff746d','#41daba','#ffc653','#b999ff','#67caff'];
- let grid,piece,timer,score;
+ let grid,piece,timer,score,lines;
  const row=()=>Array(W).fill(null);
  function valid(p){
   return p.cells.every(([a,b])=>grid[p.y+b]&&grid[p.y+b][p.x+a]===null)
@@ -627,6 +627,7 @@ function parcels(){
   ctx.fillStyle='#172345';ctx.fillRect(0,0,225,300);
   grid.forEach((r,y)=>r.forEach((c,x)=>{if(c)tile(x,y,c);else{ctx.fillStyle='#39466c';ctx.fillRect(x*25+12,y*25+12,2,2)}}));
   if(piece)piece.cells.forEach(([a,b])=>tile(piece.x+a,piece.y+b,piece.color));
+  $('packLines').textContent=lines;
   $('packScore').textContent=score
  }
  function spawn(){
@@ -635,7 +636,7 @@ function parcels(){
   piece={cells,x:3,y:0,color:colors[Math.floor(Math.random()*colors.length)]};
   if(!valid(piece)){piece=null;pause();start.textContent='Ещё раз';$('packMsg').textContent='Склад полон!'}
  }
- function reset(){grid=Array.from({length:H},row);score=0;spawn();paint()}
+ function reset(){grid=Array.from({length:H},row);score=0;lines=0;spawn();paint()}
  function move(dx,dy){
   const next={...piece,x:piece.x+dx,y:piece.y+dy};
   if(!valid(next))return false;
@@ -645,6 +646,10 @@ function parcels(){
   piece.cells.forEach(([a,b])=>grid[piece.y+b][piece.x+a]=piece.color);
   grid=grid.filter(r=>!r.every(Boolean));
   const n=H-grid.length;score+=n*n*100;
+  lines+=n;
+  if(n && lines>((st.g||{}).parcels||0)){
+   st.g=st.g||{};st.g.parcels=lines;save();draw()
+  }
   while(grid.length<H)grid.unshift(row());
   spawn()
  }
@@ -831,7 +836,7 @@ if(d.scoreResetAt&&st.scoreEpoch!==d.scoreResetAt){
 }
 if(d.r)Object.keys(d.r).forEach(function(k){var rv=+d.r[k];if(st.r[k]===undefined||(+st.r[k]<rv)){st.r[k]=d.r[k];ch=1}});
 st.p=st.p||{};if(d.p)Object.keys(d.p).forEach(function(k){if(st.r[k]===undefined&&(!st.p[k]||st.p[k].length<(d.p[k]||[]).length)){st.p[k]=d.p[k];ch=1}});
-if(d.g){st.g=st.g||{};if((d.g.snake||0)>(st.g.snake||0)){st.g.snake=d.g.snake;ch=1}if(d.g.mem&&(!st.g.mem||d.g.mem<st.g.mem)){st.g.mem=d.g.mem;ch=1}}
+if(d.g){st.g=st.g||{};if((d.g.snake||0)>(st.g.snake||0)){st.g.snake=d.g.snake;ch=1}if((d.g.parcels||0)>(st.g.parcels||0)){st.g.parcels=d.g.parcels;ch=1}if(d.g.mem&&(!st.g.mem||d.g.mem<st.g.mem)){st.g.mem=d.g.mem;ch=1}}
 var before=(st.ach||[]).slice();st.ach=before.concat((d.ach||[]).filter(function(i){return before.indexOf(i)<0}));
 try{localStorage.setItem('adv26_'+UID,JSON.stringify(st))}catch(e){}}}catch(e){saveReason=e.code||'unknown';SAVE='err';saveUI()}
 cloudReady=true;
