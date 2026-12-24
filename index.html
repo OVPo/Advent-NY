@@ -459,10 +459,21 @@ function ranked(p){
  });
  return {total:total,n:n}
 }
+var profileRequests=new Map(),rankRun=0;
+async function loadNames(ids){
+ var fresh=ids.filter(i=>!reviewProfiles[i]&&!profileRequests.has(i));
+ if(fresh.length){
+  var job=U.profiles(fresh).then(ps=>{
+   fresh.forEach(i=>{reviewProfiles[i]=ps[i]||{};if(!ps[i])setTimeout(()=>{delete reviewProfiles[i]},60000)})
+  }).finally(()=>fresh.forEach(i=>profileRequests.delete(i)));
+  fresh.forEach(i=>profileRequests.set(i,job))
+ }
+ await Promise.all(ids.map(i=>profileRequests.get(i)))
+}
 async function rv(){
  if(!CAN_REVIEW)return;
  var run=++reviewRun,ids=Object.keys(subs),missing=ids.filter(function(u){return !reviewProfiles[u]});
- try{if(missing.length)Object.assign(reviewProfiles,await U.profiles(missing))}catch(e){}
+ try{if(missing.length)await loadNames(missing)}catch(e){}
  if(run!==reviewRun)return;
  queueRows=[];
  ids.forEach(function(u){
@@ -554,7 +565,7 @@ $('rv').onclick=async function(e){
   try{pending=await decide(true)}
   catch(e){
    if(e.code==='permission-denied')await firebase.auth().currentUser.getIdToken(true);
-   if(action==='ok'&&giftData(t,x,u,row.name)&&['permission-denied','invalid-argument','failed-precondition','resource-exhausted'].includes(e.code))pending=await decide(false);
+   if(action==='ok'&&giftData(t,x,u,row.name)&&['permission-denied','invalid-argument','failed-precondition'].includes(e.code))pending=await decide(false);
    else if(e.code==='permission-denied')pending=await decide(true);
    else throw e
   }
@@ -564,6 +575,7 @@ $('rv').onclick=async function(e){
  }catch(err){
   b.disabled=false;
   var msg=err.message==='changed'?'Ответ уже изменился. Обновите список.':(pending||action==='deliver'?'Баллы начислены. Повторите доставку в «Принятых»':'Решение не сохранено')+' ('+(err.code||err.name)+')';
+  if(err.code==='resource-exhausted')msg=(pending||action==='deliver'?'Баллы начислены. Доставка ожидает повтора.':'Решение не сохранено.')+' Исчерпан лимит Firebase. Повторите после восстановления квоты.';
   $('review-alert').textContent=msg;toast(msg)
  }
 };
@@ -635,7 +647,16 @@ $('year-form').onsubmit=async function(e){
  }catch(err){msg.textContent='Не удалось опубликовать мем. Попробуйте ещё раз.';send.disabled=false}
  finally{$('year-file').disabled=$('year-text').disabled=false}
 };
-function tab(id){if(id==='memes')watchWall();else if(stopWall){stopWall();stopWall=null;wallLimit=8;$('year-grid').replaceChildren()}document.querySelectorAll('.tab').forEach(function(e){e.classList.toggle('on',e.id==id)});document.querySelectorAll('#nv button').forEach(function(b){b.classList.toggle('on',b.dataset.t==id)});if(id!='t-game'&&pauseBoxes)pauseBoxes();if(id!='t-game'&&SKS)SKS()}
+var stopScores=null;
+function watchScores(id){
+ if(!DB)return;
+ if(!['lb','ach','adm'].includes(id)){
+  if(stopScores)stopScores();
+  stopScores=null;return
+ }
+ if(!stopScores)stopScores=DB.collection('players').onSnapshot(function(s){LBERR=0;players={};s.docs.forEach(function(x){players[x.id]=x.data()});lb();achs();adm()},function(){stopScores=null;LBERR=1;lb()});
+}
+function tab(id){watchScores(id);if(id==='memes')watchWall();else if(stopWall){stopWall();stopWall=null;wallLimit=8;$('year-grid').replaceChildren()}document.querySelectorAll('.tab').forEach(function(e){e.classList.toggle('on',e.id==id)});document.querySelectorAll('#nv button').forEach(function(b){b.classList.toggle('on',b.dataset.t==id)});if(id!='t-game'&&pauseBoxes)pauseBoxes();if(id!='t-game'&&SKS)SKS()}
 $('nv').onclick=function(e){var b=e.target.closest('button');if(b)tab(b.dataset.t)};
 function nameUI(){var w=$('nmw');w.innerHTML=(AV?'<img src="'+esc(AV)+'" alt="" width="36" height="36" style="border-radius:50%;vertical-align:middle;margin-right:8px">':'')+'<b style="font-family:Unbounded,sans-serif;font-size:16px">'+esc(st.n||'Участник')+'</b>'+((OWN||ADM)?' <span class="tag">админ</span>':'')}
 function adm(){if(!(OWN||demo||ADM))return;var P=roster.people||[],ac=P.filter(function(p){return p.a}),nm={};
@@ -781,11 +802,14 @@ function sync(attempt){
 }
 window.addEventListener('online',function(){if(SAVE==='err')sync()});
 function saveUI(){var b=$('sv');if(!b)return;b.textContent=SAVE=='ok'?'☁️ Прогресс сохранён в базе':SAVE=='ro'?'⚠️ У вас доступ «Просмотр»: баллы не сохраняются. Попросите организатора выдать доступ «Участник».':SAVE=='pending'?'Сохраняем прогресс…':SAVE=='err'?'⚠️ Прогресс не синхронизирован ('+saveReason+'). ':'';b.className='sv '+SAVE;
-if(SAVE==='err'){var retry=document.createElement('button');retry.textContent='Повторить';retry.onclick=function(){sync()};b.appendChild(retry)}}
+if(SAVE==='err'){var retry=document.createElement('button');retry.textContent='Повторить';retry.onclick=function(){if(!cloudReady)location.reload();else sync()};b.appendChild(retry)}}
 function nk(s){return String(s||'').toLowerCase().replace(/ё/g,'е').split(/\s+/).filter(Boolean).sort().join(' ')}
 async function lb(){var R=roster.people||[],dm={},am={};R.forEach(function(p){var k=nk(p.n);dm[k]=p.d;am[k]=p.a});
 var ids=Object.keys(players||{});
-try{if(U&&ids.length){var ps=await U.profiles(ids);ids.forEach(function(i){NAMES[i]=employeeName(ps[i])})}}catch(e){}
+var seq=++rankRun;
+try{if(U&&ids.length)await loadNames(ids.filter(i=>!players[i].name||!(R.some(p=>nk(p.n)===nk(players[i].name))))) }catch(e){}
+if(seq!==rankRun)return;
+ids.forEach(i=>{NAMES[i]=employeeName(reviewProfiles[i])||players[i].name||''});adm();
 var a=ids.map(function(k){var p=players[k],score=ranked(p);return{id:k,name:NAMES[k]||'Участник',total:score.total,n:score.n,ach:activeScore(p).ach||[]}}).filter(function(p){var k=nk(p.name);return!(k in am)||am[k]}).sort(function(x,y){return y.total-x.total||y.n-x.n});LB=a;
 var h='<h2>🏆 Рейтинг</h2>';
 if(!DB)h+='<p class="m">Рейтинг берётся из общей базы и доступен после входа по ссылке на почту @solotrade.ru.</p>';
@@ -876,13 +900,13 @@ st.p=st.p||{};if(d.p)Object.keys(d.p).forEach(function(k){if(st.r[k]===undefined
 if(d.g){st.g=st.g||{};if((d.g.snake||0)>(st.g.snake||0)){st.g.snake=d.g.snake;ch=1}if((d.g.parcels||0)>(st.g.parcels||0)){st.g.parcels=d.g.parcels;ch=1}if(d.g.mem&&(!st.g.mem||d.g.mem<st.g.mem)){st.g.mem=d.g.mem;ch=1}}
 var before=(st.ach||[]).slice();st.ach=before.concat((d.ach||[]).filter(function(i){return before.indexOf(i)<0}));
 try{localStorage.setItem('adv26_'+UID,JSON.stringify(st))}catch(e){}}}catch(e){saveReason=e.code||'unknown';SAVE='err';saveUI()}
-cloudReady=true;
+cloudReady=!!s0&&!s0.metadata?.fromCache;
 $('portal-login').style.display='none';
-myAddress=em;watchGifts();nameUI();draw();tools();sync();
+myAddress=em;watchGifts();nameUI();draw();tools();if(cloudReady)sync();else{SAVE='err';saveReason=saveReason||'offline';saveUI()}
 if(!demo){var nx=T.filter(function(t){return open(t)&&st.r[t.id]===undefined})[0];if(nx)show(nx.id)}
 else if(ch){var nxA=T.filter(function(t){return st.r[t.id]===undefined})[0];if(nxA)show(nxA.id)}
 var er=function(e){if(CAN_REVIEW)$('rv').textContent='Ошибка загрузки ответов: '+e.code};
-DB.collection('players').onSnapshot(function(s){LBERR=0;players={};s.docs.forEach(function(x){players[x.id]=x.data()});lb();achs();adm()},function(){LBERR=1;lb()});
+
 DB.collection('roster').onSnapshot(function(s){roster={people:[]};s.docs.forEach(function(x){if(x.id==='list')roster=readRoster(x.data())});if(me){st.n=employeeName(me)||st.n;nameUI()}try{localStorage.setItem('advros',JSON.stringify(roster))}catch(e){}draw();lb();adm()},er);
 if(CAN_REVIEW){
  DB.collection('subs').onSnapshot(function(s){subs={};s.docs.forEach(function(x){subs[x.id]=x.data()});sapply();rv()},er);
