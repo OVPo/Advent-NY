@@ -240,7 +240,7 @@ nav button[hidden],[hidden]{display:none!important}
 <select class="name" aria-label="Статус" id="review-state"><option value="p" id="state-p">На проверке</option><option value="ok" id="state-ok">Принятые</option><option value="no" id="state-no">Возвращённые</option></select>
 <select class="name" aria-label="Задание" id="review-task"></select>
 <input type="search" class="name" id="review-search" placeholder="Имя или корпоративная почта"></div>
-<div id="rv" aria-live="polite"></div><dialog id="preview-card"><form method="dialog"><button class="lk">Закрыть</button></form><img id="large-card" alt="Открытка" style="max-width:85vw;max-height:75vh"></dialog>
+<p role="alert" id="review-alert"></p><div id="rv" aria-live="polite"></div><dialog id="preview-card"><form method="dialog"><button class="lk">Закрыть</button></form><img id="large-card" alt="Открытка" style="max-width:85vw;max-height:75vh"></dialog>
 <div id="owner-tools" hidden><h2>Управление календарём</h2><p class="m">Загрузите сотрудников: по строке «Фамилия Имя;Отдел;1;email» (1 активен, 0 нет, email по желанию). Новый список заменяет прежний. Неактивные не попадают в рейтинг. Список нужен для зачёта отделов, а имя участника берётся из его профиля.</p><textarea id="rt" rows="6" placeholder="Иванов Иван;Продажи;1;ivanov@company.ru"></textarea><input type="file" id="rf" accept=".csv,.txt" style="display:block;margin:8px 0"><button class="go" id="ru">Загрузить список</button><div class="fb" id="rm"></div><div id="ra" style="margin-top:12px"></div><div id="tools"></div></div></section>
 </main>
 <script>
@@ -495,6 +495,7 @@ function renderQueue(){
   if(x.to)h+='<p>Кому: '+esc(x.to)+(x.recipient?' · '+esc(x.recipient):' · без адреса, доставка недоступна')+'</p>';
   (Array.isArray(x.t)?x.t:[]).forEach(function(f){if(f)h+='<p><b>'+esc(f[0])+'</b><br>'+esc(f[1])+'</p>'});
   if(/^data:image\/jpeg;base64,|^https:\/\/firebasestorage\.googleapis\.com\//.test(x.img||''))h+='<button data-act="zoom" class="lk"><img loading="lazy" src="'+esc(x.img)+'" alt="Увеличить открытку" style="max-width:100%;max-height:200px"></button><p><a download="card.jpg" target="_blank" rel="noopener" href="'+esc(x.img)+'">Скачать открытку</a></p>';
+  if(status==='ok'&&r.giftPending&&row.key&&(u!==UID||ADM))h+='<button class="lk" data-act="deliver">Повторить доставку поздравления</button>';
   if(status!=='p')h+='<p>'+(status==='ok'?'✅ Принято':'↩ Возвращено')+' · '+esc(new Date(r.ts).toLocaleString('ru-RU'))+' '+esc(r.by||'')+'</p><p>'+esc(r.cm||'')+'</p>';
   else if(u===UID&&!ADM)h+='<p>Ваш ответ проверит другой администратор.</p>';
   else h+='<input class="name" maxlength="500" placeholder="Комментарий для участника" value="'+esc(notes[key]||'')+'"><button class="go" data-act="ok">Принять · +'+t.p+'</button> <button class="lk" data-act="no">Вернуть</button>';
@@ -504,31 +505,67 @@ function renderQueue(){
 $('review-task').innerHTML='<option value="">Все задания</option>'+T.filter(function(t){return t.k==='a'}).map(function(t){return '<option value="'+t.id+'">'+t.d+' · '+esc(t.t)+'</option>'}).join('');
 $('review-search').oninput=$('review-state').onchange=$('review-task').onchange=renderQueue;
 $('rv').oninput=function(e){var row=queueRows[e.target.closest('article').dataset.index];notes[row.key]=e.target.value};
+async function deliverGift(db,ref,row){
+ var {u,t,x}=row,id=String(t.id);
+ await db.runTransaction(async function(tx){
+  var snap=await tx.get(db.doc('subs/'+u)),decision=await tx.get(ref);
+  var current=snap.exists&&(snap.data().s||{})[id],r=decision.exists&&(decision.data().s||{})[id];
+  if(!current||current.ts!==x.ts||statusOf(current,r)!=='ok')throw Error('changed');
+  if(!r.giftPending)return;
+  var gift=giftData(t,current,u,row.name);
+  if(!gift)throw Error('changed');
+  tx.set(ref,{s:{[id]:{giftPending:false}}},{merge:true});
+  tx.set(db.doc('inboxes/'+officeMail(current.recipient)+'/cards/'+u+'_'+id),gift)
+ })
+}
 $('rv').onclick=async function(e){
  var b=e.target.closest('button');if(!b||!CAN_REVIEW)return;
  var row=queueRows[b.closest('article').dataset.index],{u,t,x,key}=row,action=b.dataset.act;
  if(action==='zoom'){$('large-card').src=x.img;$('preview-card').showModal();return}
- if((u===UID&&!ADM)||row.status!=='p'||!['ok','no'].includes(action))return;
+ if(u===UID&&!ADM)return;
+ if(action==='deliver' ? !(row.status==='ok'&&row.r.giftPending&&key) : row.status!=='p'||!['ok','no'].includes(action))return;
+ $('review-alert').textContent='';
  var cm=(notes[key]||'').trim();
  if(action==='no'&&!cm){toast('Укажите, что доработать');return}
  b.disabled=true;
  try{
   var db=firebase.firestore(),ref=db.doc('reviews/'+u),id=String(t.id);
-  await db.runTransaction(async function(tx){
-   var snap=await tx.get(db.doc('subs/'+u)),decision=await tx.get(ref);
-   var current=snap.exists&&(snap.data().s||{})[id],previous=decision.exists&&(decision.data().s||{})[id];
-   if(!current||current.ts!==x.ts||statusOf(current,previous)!=='p')throw Error('changed');
-   var gift=action==='ok'?giftData(t,current,u,row.name):null;
-   if(gift)tx.set(db.doc('inboxes/'+officeMail(current.recipient)+'/cards/'+u+'_'+id),gift);
-   var result={st:action,ts:Date.now(),forTs:x.ts,cm:cm,by:firebase.auth().currentUser.email};
-   result.answers=(x.t||[]).slice(0,8).map(function(f){return {0:String(f[0]).slice(0,100),1:String(f[1]).slice(0,3000)}});
-   var update={s:{[id]:result}};
-   if(previous)update.history=firebase.firestore.FieldValue.arrayUnion(Object.assign({},previous,{id:id}));
-   tx.set(ref,update,{merge:true});
-   if(action==='ok')tx.set(db.doc('players/'+u),{awards:{[id]:result.ts}},{merge:true})
-  });
-  delete notes[key];toast(action==='ok'?'Задание принято':'Возвращено на доработку')
- }catch(err){b.disabled=false;toast(err.message==='changed'?'Ответ уже изменился. Обновите список.':'Решение не сохранено. Повторите попытку.')}
+  if(action==='deliver'){
+   await deliverGift(db,ref,row);
+   toast('Поздравление доставлено');return
+  }
+  async function decide(withGift){
+   return db.runTransaction(async function(tx){
+    var snap=await tx.get(db.doc('subs/'+u)),decision=await tx.get(ref);
+    var current=snap.exists&&(snap.data().s||{})[id],previous=decision.exists&&(decision.data().s||{})[id];
+    if(!current||current.ts!==x.ts||statusOf(current,previous)!=='p')throw Error('changed');
+    var gift=action==='ok'?giftData(t,current,u,row.name):null;
+    var result={st:action,ts:Date.now(),forTs:current.ts,cm:cm,by:firebase.auth().currentUser.email,giftPending:!!gift&&!withGift};
+    result.answers=(Array.isArray(current.t)?current.t:[]).filter(Boolean).slice(0,8).map(function(f){return {0:String(f[0]).slice(0,100),1:String(f[1]).slice(0,3000)}});
+    var update={s:{[id]:result}};
+    if(previous)update.history=firebase.firestore.FieldValue.arrayUnion(Object.assign({},previous,{id:id}));
+    tx.set(ref,update,{merge:true});
+    if(action==='ok')tx.set(db.doc('players/'+u),{awards:{[id]:result.ts}},{merge:true});
+    if(gift&&withGift)tx.set(db.doc('inboxes/'+officeMail(current.recipient)+'/cards/'+u+'_'+id),gift);
+    return result.giftPending
+   })
+  }
+  var pending;
+  try{pending=await decide(true)}
+  catch(e){
+   if(e.code==='permission-denied')await firebase.auth().currentUser.getIdToken(true);
+   if(action==='ok'&&giftData(t,x,u,row.name)&&['permission-denied','invalid-argument','failed-precondition','resource-exhausted'].includes(e.code))pending=await decide(false);
+   else if(e.code==='permission-denied')pending=await decide(true);
+   else throw e
+  }
+  delete notes[key];
+  if(pending)await deliverGift(db,ref,row);
+  toast(action==='ok'?'Задание принято':'Возвращено на доработку')
+ }catch(err){
+  b.disabled=false;
+  var msg=err.message==='changed'?'Ответ уже изменился. Обновите список.':(pending||action==='deliver'?'Баллы начислены. Повторите доставку в «Принятых»':'Решение не сохранено')+' ('+(err.code||err.name)+')';
+  $('review-alert').textContent=msg;toast(msg)
+ }
 };
 $('strip').onclick=function(e){var b=e.target.closest('.pill');if(b&&!b.disabled)show(b.dataset.i,true)};
 
